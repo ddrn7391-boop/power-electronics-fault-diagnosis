@@ -57,13 +57,19 @@ class System(unittest.TestCase):
             f"{j},{t},{y},128\n" for j,(t,y) in enumerate(zip(w["time_s"],w["vout"])))
         with zipfile.ZipFile(f,"w") as z:
             z.writestr("capture/waveform_CH1.csv",csv)
-            z.writestr("analysis.json",'{"mode":"NORM","actual_sample_rate_hz":500000}')
+            z.writestr("analysis.json",'{"mode":" norm ","actual_sample_rate_hz":500000}')
             z.writestr("metadata.json",'{"probe":10}')
         b=Buck().model_dump()
         rid=a.import_waveform(f.name,"rigol",{"CH1":"vout"},b,"RAW",dc_confirmed=True)["record_id"]
         q=a.diagnose_fault(rid)["quality"]
         self.assertIn("undersample",q)
         self.assertIn("display_or_unknown",q)
+        from power_fault_diagnosis import nonideal
+        result = nonideal.diagnose_stage_capture(
+            "boost", nonideal.preset("boost"), f.name, "rigol",
+            {"CH1":"vout"}, raw_dc_confirmed=True)
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("verify RAW/DC and clipping", result["quality"])
         with self.assertRaises(ValueError):
             a.import_waveform("../data.zip","rigol",{"CH1":"vout"},b)
         for source in ["matlab","multisim"]:
@@ -81,9 +87,32 @@ class System(unittest.TestCase):
             response.status=200
             response.read.return_value=b"PKfixture"
             self.assertEqual(capture(root(),confirmed=True),b"PKfixture")
-        with patch("subprocess.check_output",side_effect=[b'{}',b'{"zip":"a.zip"}',b'{}']):
+            client.return_value.request.assert_called_once_with(
+                "POST", "/api/package", None, {"Content-Type":"application/json"})
+            response.status=409
+            with self.assertRaisesRegex(RuntimeError, "no current frame"):
+                capture(root(),confirmed=True)
+            response.status=200
+            capture(root(),confirmed=True,method="GET")
+            self.assertEqual(client.return_value.request.call_args.args[0],"GET")
+        with patch("socket.socket") as sock, patch("subprocess.check_output",side_effect=[b'{"timestamp":"a"}',b'{"zip":"a.zip"}',b'{"timestamp":"b"}']):
+            sock.return_value.__enter__.return_value.connect_ex.return_value=1
             (root()/"a.zip").write_bytes(b"fixture")
             self.assertEqual(capture(root(),confirmed=True,transport="cli"),b"fixture")
+
+    def test_capture_failure_checks_status(self):
+        with patch("socket.socket") as sock:
+            sock.return_value.__enter__.return_value.connect_ex.return_value=1
+            for after, error in [(b'{}', subprocess.TimeoutExpired),
+                                 (b'{"changed":true}', RuntimeError),
+                                 (b'invalid', RuntimeError)]:
+                with patch("subprocess.check_output", side_effect=[
+                    b'{}', subprocess.TimeoutExpired("capture",90), after]) as cli:
+                    with self.assertRaises(error):
+                        capture(root(), confirmed=True, transport="cli")
+                    self.assertEqual([c.args[0][3] for c in cli.call_args_list],
+                                     ["status","capture","status"])
+                    self.assertFalse((root()/".pefd-lock").exists())
 
     def test_learning(self):
         case=a.create_training_case()
@@ -115,6 +144,21 @@ class System(unittest.TestCase):
                 self.assertFalse(z.isError,z.content)
                 self.assertIn("record_id",z.structuredContent)
         asyncio.run(run())
+
+    def test_atomic_status(self):
+        from power_fault_diagnosis.storage import write, _file_access
+
+        path = root() / "jobs" / "state.json"
+        write(path, {"done":1})
+        with patch.object(Path, "replace", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                write(path, {"done":2})
+        self.assertEqual(read(path), {"done":1})
+        self.assertEqual(list(path.parent.iterdir()), [path])
+        with patch("os.name", "nt"), patch("time.sleep") as pause:
+            with patch.object(Path, "read_text", side_effect=[PermissionError(), "ok"]):
+                self.assertEqual(_file_access(path.read_text), "ok")
+                pause.assert_called_once()
 
     def test_resume(self):
         import time

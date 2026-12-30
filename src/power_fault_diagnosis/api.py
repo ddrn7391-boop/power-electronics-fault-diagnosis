@@ -121,11 +121,7 @@ class CheckTrainingAnswerResult(TypedDict):
     correct: bool
     question: str
 
-TOOLS={}
-
-def tool(fn):
-    TOOLS[fn.__name__]=validate_call(fn)
-    return TOOLS[fn.__name__]
+from .registry import tool,TOOLS
 
 @tool
 def list_fault_types()->ListFaultTypesResult:
@@ -156,7 +152,7 @@ def import_waveform(filename:str,source:Literal["matlab","multisim","rigol"],
             flags.append("DC reference not confirmed")
         if any(values(m,"clipped")) or m.get("adc_clip"):
             flags.append("possible ADC clipping")
-        if "NORM" in list(values(m,"mode")):
+        if any(str(x).strip().upper() == "NORM" for x in values(m,"mode")):
             mode="NORM"
     info=dict(source=source,mode=mode,precise=source!="rigol" or mode=="RAW",rate=min(rates,default=None),
               channels=channels,metadata=m,flags=flags,amp_per_v=amp_per_v,filename=filename)
@@ -259,3 +255,7 @@ def compare_records(record_id:str,reference_id:str)->Comparison:
     return dict(sources=[x["source"],y["source"]],warnings=warnings,difference=delta)
 
 from . import reliability
+from . import converters
+from . import nonideal
+from . import stability
+from . import dynamics

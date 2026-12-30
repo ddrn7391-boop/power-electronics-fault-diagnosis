@@ -7,7 +7,7 @@ from contextlib import closing
 from .blind import case_seed,generate,anonymous,score
 
 _guard=threading.Lock()
-_active=set()
+_active={}
 
 def worker(p):
     try:
@@ -20,7 +20,7 @@ def worker(p):
         return
     finally:
         with _guard:
-            _active.discard(p)
+            _active.pop(p, None)
 
 def _execute(p):
     try:
@@ -60,9 +60,23 @@ def control(job_id,action="status"):
         with _guard:
             if p not in _active and read(p/"state.json")["status"]!="completed":
                 (p/"cancel").unlink(missing_ok=True)
-                _active.add(p)
-                threading.Thread(target=worker,args=(p,),daemon=False).start()
-    return dict(job_id=job_id,**read(p/"state.json"))
+                thread = threading.Thread(target=worker, args=(p,), daemon=False)
+                _active[p] = thread
+                try:
+                    thread.start()
+                except RuntimeError:
+                    del _active[p]
+                    raise
+    state = read(p/"state.json")
+    if state["status"] in ("completed", "failed", "cancelled"):
+        with _guard:
+            thread = _active.get(p)
+        # Wait briefly for the SQLite handle to close. A resumed job may still
+        # have its previous terminal state on disk, so never wait indefinitely.
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=.1)
+            state = read(p/"state.json")
+    return dict(job_id=job_id, **state)
 
 def start(b,seed,count,blind,background):
     p=root()/"jobs"/uuid.uuid4().hex
