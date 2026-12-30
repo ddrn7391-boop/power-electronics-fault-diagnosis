@@ -95,7 +95,7 @@ class System(unittest.TestCase):
             response.status=200
             capture(root(),confirmed=True,method="GET")
             self.assertEqual(client.return_value.request.call_args.args[0],"GET")
-        with patch("socket.socket") as sock, patch("subprocess.check_output",side_effect=[b'{}',b'{"zip":"a.zip"}',b'{}']):
+        with patch("socket.socket") as sock, patch("subprocess.check_output",side_effect=[b'{"timestamp":"a"}',b'{"zip":"a.zip"}',b'{"timestamp":"b"}']):
             sock.return_value.__enter__.return_value.connect_ex.return_value=1
             (root()/"a.zip").write_bytes(b"fixture")
             self.assertEqual(capture(root(),confirmed=True,transport="cli"),b"fixture")

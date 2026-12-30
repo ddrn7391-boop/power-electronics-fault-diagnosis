@@ -40,6 +40,11 @@ def capture(folder, *, confirmed=False, transport="http", port=8000, python=sys.
                     after=run("status","--chs","C1,C2")
                 except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     raise RuntimeError("cannot verify scope status after capture") from exc
+                # The external CLI stamps each status query independently.
+                for status in (before, after):
+                    if not isinstance(status, dict):
+                        raise RuntimeError("invalid scope status")
+                    status.pop("timestamp", None)
                 if before != after:
                     raise RuntimeError("scope status changed; verify restoration")
             if result.get("warnings"):

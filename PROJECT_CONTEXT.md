@@ -1,5 +1,12 @@
 # 电力电子自动化研发平台交接上下文
 
+## 本机联调更新（优先于历史记录）
+
+- 复用独立 Rigol CLI 完成 DS1202Z-E 身份查询和单通道自带测试点 NORM 文件桥接。实际状态查询含变化的 timestamp，恢复检查仅忽略这个顶层字段，仍比较设备与设置。未做双通道 RAW、真实变换器采集或硬件故障注入。禁止将自测信号当成 Buck 波形。采集文件和个人信息保留在本机。
+- 使用已有 PES 固定 PWM Buck 算例，24 V、目标 5 V、额定 3 A、100 kHz、47 µH、100 µF，D=5/24。实际调用 Simulink R2025b、NI Multisim 和 PES Python。MATLAB 外层进程清理报错，未被 PES 自动计入成功。核实完成标记、4 ms 波形及三份 CSV 后独立计算。末 20 周期每周期 100 点统一插值，三者约 4.89716 V、17.47 mVpp，电压误差 2.06% 超过 1%，启动峰值约 7.15 V、8 A。仅验证此近似电路，尚未解决启动过冲、稳压偏差和启动器退出问题。
+- 仓库根目录执行 python examples/check_bench.py SNAPSHOT，参数指向包含 parameters/model.json 和 waveforms 的 PES Buck 版本目录。可选 --ch1-square-zip FILE 只用于单独的近 50% 方波。边沿检测使用三点中值去毛刺，原始峰峰值保留全部采样点。短窗口只用于估计，不能据此确诊。CLI 实测与仿真无需共享同一数据源。
+
+
 ## 导通模式与关断瞬态更新（优先于下文）
 
 在 a696260 上新增 dynamics.py、matlab/verify_rcd.m 和 tests/test_dynamics.py。接口共 37 个，原 35 个清单项逐项一致。Windows 全量 38 项通过，另含 12 个子测试，仍有 Starlette 弃用警告。
