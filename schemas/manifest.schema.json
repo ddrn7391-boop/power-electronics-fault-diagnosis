@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/power-electronics-fault-diagnosis/manifest-0.1.schema.json",
+  "title": "Power electronics diagnosis dataset manifest",
+  "type": "object",
+  "required": ["schema_version", "dataset_id", "source", "converter", "signals", "provenance"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["rigol", "matlab", "multisim", "synthetic", "file_import"]},
+        "tool": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "captured_at": {"type": ["string", "null"], "format": "date-time"},
+    "converter": {
+      "type": "object",
+      "required": ["topology"],
+      "properties": {
+        "topology": {"enum": ["buck", "boost", "forward", "flyback", "unknown"]},
+        "profile_version": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "operating_point": {"type": "object"},
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "file", "unit", "role"],
+        "properties": {
+          "name": {"type": "string"},
+          "file": {"type": "string"},
+          "unit": {"type": "string"},
+          "role": {"type": "string"},
+          "channel": {"type": ["string", "null"]},
+          "probe_attenuation": {"type": ["number", "null"], "exclusiveMinimum": 0}
+        },
+        "additionalProperties": true
+      }
+    },
+    "provenance": {"type": "object"}
+  },
+  "additionalProperties": true
+}
