@@ -1,5 +1,7 @@
 # Interchange protocol (v0.1)
 
+> 此文为初始设计。当前支持范围及实际 CSV 接口见仓库 README 和 AI_GUIDE。
+
 The canonical exchange is a directory containing:
 
 - `manifest.json`: schema version, dataset ID, source, capture time, converter profile, operating conditions and channel definitions.

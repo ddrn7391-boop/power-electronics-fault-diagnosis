@@ -1,0 +1,166 @@
+{
+  "n": 100,
+  "top1": 0.76,
+  "top3": 1.0,
+  "unknown": 0.24,
+  "false_alarm": 0.0,
+  "miss": 0.3,
+  "groups": {
+    "normal": {
+      "n": 20,
+      "hit": 20,
+      "all_in_top3": 20
+    },
+    "strong": {
+      "n": 38,
+      "hit": 27,
+      "all_in_top3": 35
+    },
+    "saturation": {
+      "n": 13,
+      "hit": 5,
+      "all_in_top3": 12
+    },
+    "weak": {
+      "n": 42,
+      "hit": 29,
+      "all_in_top3": 42
+    },
+    "esr_high": {
+      "n": 16,
+      "hit": 11,
+      "all_in_top3": 15
+    },
+    "vf_high": {
+      "n": 8,
+      "hit": 4,
+      "all_in_top3": 8
+    },
+    "multi": {
+      "n": 20,
+      "hit": 3,
+      "all_in_top3": 17
+    },
+    "frequency": {
+      "n": 8,
+      "hit": 3,
+      "all_in_top3": 8
+    },
+    "dcr_high": {
+      "n": 13,
+      "hit": 8,
+      "all_in_top3": 11
+    },
+    "L_low": {
+      "n": 12,
+      "hit": 3,
+      "all_in_top3": 12
+    },
+    "duty": {
+      "n": 7,
+      "hit": 6,
+      "all_in_top3": 5
+    },
+    "leakage": {
+      "n": 12,
+      "hit": 7,
+      "all_in_top3": 12
+    },
+    "ron_high": {
+      "n": 7,
+      "hit": 6,
+      "all_in_top3": 7
+    },
+    "cap_loss": {
+      "n": 4,
+      "hit": 3,
+      "all_in_top3": 4
+    }
+  },
+  "confusion": {
+    "normal": {
+      "normal": 20
+    },
+    "saturation": {
+      "saturation": 5,
+      "unknown": 4
+    },
+    "esr_high": {
+      "esr_high": 11
+    },
+    "vf_high": {
+      "vf_high": 4
+    },
+    "esr_high+frequency": {
+      "unknown": 1
+    },
+    "dcr_high": {
+      "dcr_high": 7
+    },
+    "L_low": {
+      "L_low": 3,
+      "unknown": 3
+    },
+    "dcr_high+duty": {
+      "duty": 2
+    },
+    "leakage": {
+      "leakage": 7
+    },
+    "esr_high+vf_high": {
+      "unknown": 1
+    },
+    "L_low+dcr_high": {
+      "unknown": 1,
+      "dcr_high": 1
+    },
+    "ron_high": {
+      "ron_high": 6
+    },
+    "esr_high+saturation": {
+      "unknown": 1
+    },
+    "duty": {
+      "duty": 4
+    },
+    "duty+esr_high": {
+      "unknown": 1
+    },
+    "frequency": {
+      "frequency": 3
+    },
+    "leakage+vf_high": {
+      "unknown": 1
+    },
+    "dcr_high+esr_high": {
+      "unknown": 1
+    },
+    "cap_loss+saturation": {
+      "unknown": 1
+    },
+    "cap_loss": {
+      "cap_loss": 3
+    },
+    "leakage+saturation": {
+      "unknown": 2
+    },
+    "frequency+leakage": {
+      "unknown": 1
+    },
+    "L_low+frequency": {
+      "unknown": 2
+    },
+    "L_low+leakage": {
+      "unknown": 1
+    },
+    "ron_high+vf_high": {
+      "unknown": 1
+    },
+    "L_low+vf_high": {
+      "unknown": 1
+    },
+    "dcr_high+frequency": {
+      "unknown": 1
+    }
+  }
+}

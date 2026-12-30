@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310">
+<rect width="720" height="310" fill="white"/>
+<g stroke="#163d56" stroke-width="3" fill="none" stroke-linejoin="round">
+<path d="M62 126V85H160L210 59M214 85H320q12 -40 24 0q12 -40 24 0q12 -40 24 0q12 -40 24 0H656V140l-9 7 18 10 -18 10 18 10 -9 7V250H62V194"/>
+<circle cx="62" cy="160" r="34"/>
+<path d="M52 145h20m-10 -10v20m-10 19h20M266 85V150m-20 0h40m-20 0 -18 32h36l-18 -32m0 32v68M510 85v43l-8 6 16 8 -16 8 8 6v20m-26 0h52m-52 11h52m-26 0v63M340 250v14m-20 0h40m-32 8h24m-18 8h12"/>
+<path d="M185 48V30H145V12H126V30H104" stroke="#008272"/>
+</g>
+<g fill="#163d56" font-family="sans-serif" font-size="16">
+<text x="17" y="110">24 V</text><text x="201" y="27">PWM 100 kHz</text><text x="140" y="110">Q1</text>
+<text x="251" y="69">SW</text><text x="311" y="48">47 µH → iL</text><text x="520" y="66">Vout 5 V nominal</text>
+<text x="193" y="166">D1</text><text x="390" y="145">ESR 20 mΩ</text><text x="407" y="190">220 µF</text>
+<text x="562" y="170">5/3 Ω</text><text x="360" y="280">GND</text>
+</g><g fill="#008272"><circle cx="266" cy="85" r="5"/><circle cx="510" cy="85" r="5"/></g></svg>

@@ -1,0 +1,1280 @@
+{
+ "list_fault_types": {
+  "input": {
+   "properties": {},
+   "title": "list_fault_typesArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "scanned": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Scanned",
+     "type": "array"
+    },
+    "synthetic_proxies": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Synthetic Proxies",
+     "type": "array"
+    },
+    "measurement": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Measurement",
+     "type": "array"
+    }
+   },
+   "required": [
+    "scanned",
+    "synthetic_proxies",
+    "measurement"
+   ],
+   "title": "ListFaultTypesResult",
+   "type": "object"
+  },
+  "description": "List Buck injections by fidelity. Only physical entries are scanned."
+ },
+ "inject_fault": {
+  "input": {
+   "$defs": {
+    "Buck": {
+     "additionalProperties": false,
+     "properties": {
+      "vin": {
+       "default": 24,
+       "exclusiveMinimum": 0,
+       "title": "Vin",
+       "type": "number"
+      },
+      "target": {
+       "default": 5,
+       "exclusiveMinimum": 0,
+       "title": "Target",
+       "type": "number"
+      },
+      "load": {
+       "default": 1.6666666666666667,
+       "exclusiveMinimum": 0,
+       "title": "Load",
+       "type": "number"
+      },
+      "hz": {
+       "default": 100000,
+       "exclusiveMinimum": 0,
+       "title": "Hz",
+       "type": "number"
+      },
+      "L": {
+       "default": 4.7e-05,
+       "exclusiveMinimum": 0,
+       "title": "L",
+       "type": "number"
+      },
+      "C": {
+       "default": 0.00022,
+       "exclusiveMinimum": 0,
+       "title": "C",
+       "type": "number"
+      },
+      "esr": {
+       "default": 0.02,
+       "minimum": 0,
+       "title": "Esr",
+       "type": "number"
+      },
+      "dcr": {
+       "default": 0.035,
+       "minimum": 0,
+       "title": "Dcr",
+       "type": "number"
+      },
+      "ron": {
+       "default": 0.025,
+       "minimum": 0,
+       "title": "Ron",
+       "type": "number"
+      },
+      "vf": {
+       "default": 0.4,
+       "minimum": 0,
+       "title": "Vf",
+       "type": "number"
+      }
+     },
+     "title": "Buck",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "faults": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Faults",
+     "type": "object"
+    },
+    "normal": {
+     "$ref": "#/$defs/Buck",
+     "default": {
+      "vin": 24.0,
+      "target": 5.0,
+      "load": 1.6666666666666667,
+      "hz": 100000.0,
+      "L": 4.7e-05,
+      "C": 0.00022,
+      "esr": 0.02,
+      "dcr": 0.035,
+      "ron": 0.025,
+      "vf": 0.4
+     }
+    },
+    "seed": {
+     "default": 42,
+     "maximum": 281474976710656,
+     "minimum": 0,
+     "title": "Seed",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "faults"
+   ],
+   "title": "inject_faultArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "source"
+   ],
+   "title": "InjectFaultResult",
+   "type": "object"
+  },
+  "description": "Synthesize Buck case. Map fault codes to (0,1] severity. Empty map for nominal."
+ },
+ "import_waveform": {
+  "input": {
+   "$defs": {
+    "Buck": {
+     "additionalProperties": false,
+     "properties": {
+      "vin": {
+       "default": 24,
+       "exclusiveMinimum": 0,
+       "title": "Vin",
+       "type": "number"
+      },
+      "target": {
+       "default": 5,
+       "exclusiveMinimum": 0,
+       "title": "Target",
+       "type": "number"
+      },
+      "load": {
+       "default": 1.6666666666666667,
+       "exclusiveMinimum": 0,
+       "title": "Load",
+       "type": "number"
+      },
+      "hz": {
+       "default": 100000,
+       "exclusiveMinimum": 0,
+       "title": "Hz",
+       "type": "number"
+      },
+      "L": {
+       "default": 4.7e-05,
+       "exclusiveMinimum": 0,
+       "title": "L",
+       "type": "number"
+      },
+      "C": {
+       "default": 0.00022,
+       "exclusiveMinimum": 0,
+       "title": "C",
+       "type": "number"
+      },
+      "esr": {
+       "default": 0.02,
+       "minimum": 0,
+       "title": "Esr",
+       "type": "number"
+      },
+      "dcr": {
+       "default": 0.035,
+       "minimum": 0,
+       "title": "Dcr",
+       "type": "number"
+      },
+      "ron": {
+       "default": 0.025,
+       "minimum": 0,
+       "title": "Ron",
+       "type": "number"
+      },
+      "vf": {
+       "default": 0.4,
+       "minimum": 0,
+       "title": "Vf",
+       "type": "number"
+      }
+     },
+     "title": "Buck",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "filename": {
+     "title": "Filename",
+     "type": "string"
+    },
+    "source": {
+     "enum": [
+      "matlab",
+      "multisim",
+      "rigol"
+     ],
+     "title": "Source",
+     "type": "string"
+    },
+    "channels": {
+     "additionalProperties": {
+      "enum": [
+       "vout",
+       "il",
+       "sw"
+      ],
+      "type": "string"
+     },
+     "title": "Channels",
+     "type": "object"
+    },
+    "normal": {
+     "$ref": "#/$defs/Buck"
+    },
+    "mode": {
+     "default": "unknown",
+     "enum": [
+      "RAW",
+      "NORM",
+      "unknown"
+     ],
+     "title": "Mode",
+     "type": "string"
+    },
+    "amp_per_v": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Amp Per V"
+    },
+    "dc_confirmed": {
+     "default": false,
+     "title": "Dc Confirmed",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "filename",
+    "source",
+    "channels",
+    "normal"
+   ],
+   "title": "import_waveformArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    },
+    "warnings": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Warnings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "record_id",
+    "source",
+    "warnings"
+   ],
+   "title": "ImportWaveformResult",
+   "type": "object"
+  },
+  "description": "Read inbox CSV or Rigol ZIP. Map columns or CH1/CH2 to SI nodes."
+ },
+ "extract_waveform_features": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "event_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Event S"
+    }
+   },
+   "required": [
+    "record_id"
+   ],
+   "title": "extract_waveform_featuresArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "quality": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Quality",
+     "type": "array"
+    },
+    "mean_v": {
+     "title": "Mean V",
+     "type": "number"
+    },
+    "ripple_v": {
+     "title": "Ripple V",
+     "type": "number"
+    },
+    "window_s": {
+     "items": {
+      "type": "number"
+     },
+     "title": "Window S",
+     "type": "array"
+    },
+    "settling_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Settling S"
+    },
+    "rms_v": {
+     "default": null,
+     "title": "Rms V",
+     "type": "number"
+    },
+    "effective_hz": {
+     "default": null,
+     "title": "Effective Hz",
+     "type": "number"
+    },
+    "ipp": {
+     "default": null,
+     "title": "Ipp",
+     "type": "number"
+    },
+    "peak_a": {
+     "default": null,
+     "title": "Peak A",
+     "type": "number"
+    },
+    "mean_a": {
+     "default": null,
+     "title": "Mean A",
+     "type": "number"
+    },
+    "dominant_hz": {
+     "default": null,
+     "title": "Dominant Hz",
+     "type": "number"
+    },
+    "slope_a_s": {
+     "default": null,
+     "title": "Slope A S",
+     "type": "number"
+    },
+    "esr_fit_ohm": {
+     "default": null,
+     "title": "Esr Fit Ohm",
+     "type": "number"
+    },
+    "cap_fit_f": {
+     "default": null,
+     "title": "Cap Fit F",
+     "type": "number"
+    },
+    "sw_low_v": {
+     "default": null,
+     "title": "Sw Low V",
+     "type": "number"
+    },
+    "sw_high_v": {
+     "default": null,
+     "title": "Sw High V",
+     "type": "number"
+    },
+    "switch_hz": {
+     "default": null,
+     "title": "Switch Hz",
+     "type": "number"
+    },
+    "duty": {
+     "default": null,
+     "title": "Duty",
+     "type": "number"
+    },
+    "spike_v": {
+     "default": null,
+     "title": "Spike V",
+     "type": "number"
+    },
+    "rise_s": {
+     "default": null,
+     "title": "Rise S",
+     "type": "number"
+    },
+    "fall_s": {
+     "default": null,
+     "title": "Fall S",
+     "type": "number"
+    },
+    "ring_hz": {
+     "default": null,
+     "title": "Ring Hz",
+     "type": "number"
+    },
+    "decay_s": {
+     "default": null,
+     "title": "Decay S",
+     "type": "number"
+    },
+    "overshoot_v": {
+     "default": null,
+     "title": "Overshoot V",
+     "type": "number"
+    },
+    "dip_v": {
+     "default": null,
+     "title": "Dip V",
+     "type": "number"
+    }
+   },
+   "required": [
+    "quality",
+    "mean_v",
+    "ripple_v",
+    "window_s"
+   ],
+   "title": "ExtractWaveformFeaturesResult",
+   "type": "object"
+  },
+  "description": "SI statistics, optionally assess recovery after a known event."
+ },
+ "diagnose_fault": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id"
+   ],
+   "title": "diagnose_faultArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "status": {
+     "title": "Status",
+     "type": "string"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    },
+    "quality": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Quality",
+     "type": "array"
+    },
+    "candidates": {
+     "items": {},
+     "title": "Candidates",
+     "type": "array"
+    },
+    "next": {
+     "title": "Next",
+     "type": "string"
+    }
+   },
+   "required": [
+    "status",
+    "source",
+    "quality",
+    "candidates",
+    "next"
+   ],
+   "title": "DiagnoseFaultResult",
+   "type": "object"
+  },
+  "description": "Rank single-fault hypotheses. Unknown means insufficient evidence."
+ },
+ "suggest_next_measurement": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id"
+   ],
+   "title": "suggest_next_measurementArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "next": {
+     "title": "Next",
+     "type": "string"
+    }
+   },
+   "required": [
+    "next"
+   ],
+   "title": "SuggestNextMeasurementResult",
+   "type": "object"
+  },
+  "description": "Read a suggestion only. Operator confirms all wiring."
+ },
+ "explain_diagnosis": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id"
+   ],
+   "title": "explain_diagnosisArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "status": {
+     "title": "Status",
+     "type": "string"
+    },
+    "candidates": {
+     "items": {},
+     "title": "Candidates",
+     "type": "array"
+    },
+    "features": {
+     "additionalProperties": true,
+     "title": "Features",
+     "type": "object"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    },
+    "normal": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Normal",
+     "type": "object"
+    },
+    "rules": {
+     "title": "Rules",
+     "type": "string"
+    },
+    "next": {
+     "title": "Next",
+     "type": "string"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "default": null,
+     "title": "Reference",
+     "type": "object"
+    },
+    "delta_v": {
+     "default": null,
+     "title": "Delta V",
+     "type": "number"
+    },
+    "baseline_error": {
+     "default": null,
+     "title": "Baseline Error",
+     "type": "number"
+    }
+   },
+   "required": [
+    "record_id",
+    "status",
+    "candidates",
+    "features",
+    "source",
+    "normal",
+    "rules",
+    "next"
+   ],
+   "title": "ExplainDiagnosisResult",
+   "type": "object"
+  },
+  "description": "Read full evidence, residuals and limitations on request."
+ },
+ "generate_diagnosis_report": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id"
+   ],
+   "title": "generate_diagnosis_reportArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "path": {
+     "title": "Path",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "title": "GenerateDiagnosisReportResult",
+   "type": "object"
+  },
+  "description": "Create a local analysis ZIP. Review waveforms before sharing."
+ },
+ "generate_fault_dataset": {
+  "input": {
+   "$defs": {
+    "Buck": {
+     "additionalProperties": false,
+     "properties": {
+      "vin": {
+       "default": 24,
+       "exclusiveMinimum": 0,
+       "title": "Vin",
+       "type": "number"
+      },
+      "target": {
+       "default": 5,
+       "exclusiveMinimum": 0,
+       "title": "Target",
+       "type": "number"
+      },
+      "load": {
+       "default": 1.6666666666666667,
+       "exclusiveMinimum": 0,
+       "title": "Load",
+       "type": "number"
+      },
+      "hz": {
+       "default": 100000,
+       "exclusiveMinimum": 0,
+       "title": "Hz",
+       "type": "number"
+      },
+      "L": {
+       "default": 4.7e-05,
+       "exclusiveMinimum": 0,
+       "title": "L",
+       "type": "number"
+      },
+      "C": {
+       "default": 0.00022,
+       "exclusiveMinimum": 0,
+       "title": "C",
+       "type": "number"
+      },
+      "esr": {
+       "default": 0.02,
+       "minimum": 0,
+       "title": "Esr",
+       "type": "number"
+      },
+      "dcr": {
+       "default": 0.035,
+       "minimum": 0,
+       "title": "Dcr",
+       "type": "number"
+      },
+      "ron": {
+       "default": 0.025,
+       "minimum": 0,
+       "title": "Ron",
+       "type": "number"
+      },
+      "vf": {
+       "default": 0.4,
+       "minimum": 0,
+       "title": "Vf",
+       "type": "number"
+      }
+     },
+     "title": "Buck",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "count": {
+     "default": 10,
+     "maximum": 10000,
+     "minimum": 1,
+     "title": "Count",
+     "type": "integer"
+    },
+    "seed": {
+     "default": 42,
+     "maximum": 281474976710656,
+     "minimum": 0,
+     "title": "Seed",
+     "type": "integer"
+    },
+    "normal": {
+     "$ref": "#/$defs/Buck",
+     "default": {
+      "vin": 24.0,
+      "target": 5.0,
+      "load": 1.6666666666666667,
+      "hz": 100000.0,
+      "L": 4.7e-05,
+      "C": 0.00022,
+      "esr": 0.02,
+      "dcr": 0.035,
+      "ron": 0.025,
+      "vf": 0.4
+     }
+    },
+    "background": {
+     "default": false,
+     "title": "Background",
+     "type": "boolean"
+    }
+   },
+   "title": "generate_fault_datasetArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "done": {
+     "default": null,
+     "title": "Done",
+     "type": "integer"
+    },
+    "result": {
+     "additionalProperties": true,
+     "default": null,
+     "title": "Result",
+     "type": "object"
+    },
+    "error": {
+     "default": null,
+     "title": "Error",
+     "type": "string"
+    },
+    "job_id": {
+     "title": "Job Id",
+     "type": "string"
+    },
+    "status": {
+     "title": "Status",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id",
+    "status"
+   ],
+   "title": "GenerateFaultDatasetResult",
+   "type": "object"
+  },
+  "description": "Generate training records. Use background on persistent servers."
+ },
+ "run_blind_benchmark": {
+  "input": {
+   "$defs": {
+    "Buck": {
+     "additionalProperties": false,
+     "properties": {
+      "vin": {
+       "default": 24,
+       "exclusiveMinimum": 0,
+       "title": "Vin",
+       "type": "number"
+      },
+      "target": {
+       "default": 5,
+       "exclusiveMinimum": 0,
+       "title": "Target",
+       "type": "number"
+      },
+      "load": {
+       "default": 1.6666666666666667,
+       "exclusiveMinimum": 0,
+       "title": "Load",
+       "type": "number"
+      },
+      "hz": {
+       "default": 100000,
+       "exclusiveMinimum": 0,
+       "title": "Hz",
+       "type": "number"
+      },
+      "L": {
+       "default": 4.7e-05,
+       "exclusiveMinimum": 0,
+       "title": "L",
+       "type": "number"
+      },
+      "C": {
+       "default": 0.00022,
+       "exclusiveMinimum": 0,
+       "title": "C",
+       "type": "number"
+      },
+      "esr": {
+       "default": 0.02,
+       "minimum": 0,
+       "title": "Esr",
+       "type": "number"
+      },
+      "dcr": {
+       "default": 0.035,
+       "minimum": 0,
+       "title": "Dcr",
+       "type": "number"
+      },
+      "ron": {
+       "default": 0.025,
+       "minimum": 0,
+       "title": "Ron",
+       "type": "number"
+      },
+      "vf": {
+       "default": 0.4,
+       "minimum": 0,
+       "title": "Vf",
+       "type": "number"
+      }
+     },
+     "title": "Buck",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "count": {
+     "default": 25,
+     "maximum": 10000,
+     "minimum": 1,
+     "title": "Count",
+     "type": "integer"
+    },
+    "seed": {
+     "default": 83,
+     "maximum": 281474976710656,
+     "minimum": 0,
+     "title": "Seed",
+     "type": "integer"
+    },
+    "normal": {
+     "$ref": "#/$defs/Buck",
+     "default": {
+      "vin": 24.0,
+      "target": 5.0,
+      "load": 1.6666666666666667,
+      "hz": 100000.0,
+      "L": 4.7e-05,
+      "C": 0.00022,
+      "esr": 0.02,
+      "dcr": 0.035,
+      "ron": 0.025,
+      "vf": 0.4
+     }
+    },
+    "background": {
+     "default": false,
+     "title": "Background",
+     "type": "boolean"
+    }
+   },
+   "title": "run_blind_benchmarkArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "done": {
+     "default": null,
+     "title": "Done",
+     "type": "integer"
+    },
+    "result": {
+     "additionalProperties": true,
+     "default": null,
+     "title": "Result",
+     "type": "object"
+    },
+    "error": {
+     "default": null,
+     "title": "Error",
+     "type": "string"
+    },
+    "job_id": {
+     "title": "Job Id",
+     "type": "string"
+    },
+    "status": {
+     "title": "Status",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id",
+    "status"
+   ],
+   "title": "RunBlindBenchmarkResult",
+   "type": "object"
+  },
+  "description": "Run synthetic test split, report aggregate metrics independently."
+ },
+ "job_control": {
+  "input": {
+   "properties": {
+    "job_id": {
+     "title": "Job Id",
+     "type": "string"
+    },
+    "action": {
+     "default": "status",
+     "enum": [
+      "status",
+      "cancel",
+      "resume"
+     ],
+     "title": "Action",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "title": "job_controlArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "done": {
+     "default": null,
+     "title": "Done",
+     "type": "integer"
+    },
+    "result": {
+     "additionalProperties": true,
+     "default": null,
+     "title": "Result",
+     "type": "object"
+    },
+    "error": {
+     "default": null,
+     "title": "Error",
+     "type": "string"
+    },
+    "job_id": {
+     "title": "Job Id",
+     "type": "string"
+    },
+    "status": {
+     "title": "Status",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id",
+    "status"
+   ],
+   "title": "JobControlResult",
+   "type": "object"
+  },
+  "description": "Inspect, cancel or resume a batch at a case boundary."
+ },
+ "create_training_case": {
+  "input": {
+   "properties": {
+    "level": {
+     "default": 1,
+     "enum": [
+      1,
+      2,
+      3
+     ],
+     "title": "Level",
+     "type": "integer"
+    }
+   },
+   "title": "create_training_caseArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "normal": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Normal",
+     "type": "object"
+    },
+    "schematic": {
+     "title": "Schematic",
+     "type": "string"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    },
+    "waveform": {
+     "title": "Waveform",
+     "type": "string"
+    },
+    "case_id": {
+     "title": "Case Id",
+     "type": "string"
+    },
+    "question": {
+     "title": "Question",
+     "type": "string"
+    }
+   },
+   "required": [
+    "normal",
+    "schematic",
+    "source",
+    "waveform",
+    "case_id",
+    "question"
+   ],
+   "title": "CreateTrainingCaseResult",
+   "type": "object"
+  },
+  "description": "Show Buck schematic first, then Vout. Wait for one answer."
+ },
+ "observe_case": {
+  "input": {
+   "properties": {
+    "case_id": {
+     "title": "Case Id",
+     "type": "string"
+    },
+    "node": {
+     "enum": [
+      "vout",
+      "il",
+      "sw"
+     ],
+     "title": "Node",
+     "type": "string"
+    }
+   },
+   "required": [
+    "case_id",
+    "node"
+   ],
+   "title": "observe_caseArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "source": {
+     "title": "Source",
+     "type": "string"
+    },
+    "waveform": {
+     "title": "Waveform",
+     "type": "string"
+    },
+    "case_id": {
+     "title": "Case Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source",
+    "waveform",
+    "case_id"
+   ],
+   "title": "ObserveCaseResult",
+   "type": "object"
+  },
+  "description": "Reveal only the requested trace."
+ },
+ "check_training_answer": {
+  "input": {
+   "properties": {
+    "case_id": {
+     "title": "Case Id",
+     "type": "string"
+    },
+    "answer": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Answer",
+     "type": "array"
+    },
+    "finish": {
+     "default": false,
+     "title": "Finish",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "case_id",
+    "answer"
+   ],
+   "title": "check_training_answerArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "truth": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": null,
+     "title": "Truth",
+     "type": "object"
+    },
+    "evidence": {
+     "additionalProperties": true,
+     "default": null,
+     "title": "Evidence",
+     "type": "object"
+    },
+    "correct": {
+     "title": "Correct",
+     "type": "boolean"
+    },
+    "question": {
+     "title": "Question",
+     "type": "string"
+    }
+   },
+   "required": [
+    "correct",
+    "question"
+   ],
+   "title": "CheckTrainingAnswerResult",
+   "type": "object"
+  },
+  "description": "Grade a hypothesis. Only finish when the learner requests the solution."
+ },
+ "compare_records": {
+  "input": {
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "reference_id": {
+     "title": "Reference Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "reference_id"
+   ],
+   "title": "compare_recordsArguments",
+   "type": "object"
+  },
+  "output": {
+   "properties": {
+    "sources": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Sources",
+     "type": "array"
+    },
+    "warnings": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Warnings",
+     "type": "array"
+    },
+    "difference": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Difference",
+     "type": "object"
+    }
+   },
+   "required": [
+    "sources",
+    "warnings",
+    "difference"
+   ],
+   "title": "Comparison",
+   "type": "object"
+  },
+  "description": "Feature deltas (record minus reference), only at matched nominal conditions."
+ }
+}
