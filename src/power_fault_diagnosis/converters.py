@@ -3,7 +3,7 @@ from typing import Literal, Any
 import numpy as np
 from scipy.linalg import expm
 from pydantic import BaseModel, Field, ConfigDict
-from .api import tool
+from .registry import tool
 
 Kind = Literal["boost", "forward", "flyback", "inverting"]
 PRESETS = {

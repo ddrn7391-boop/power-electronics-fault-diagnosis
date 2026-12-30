@@ -1,0 +1,850 @@
+{
+  "boost": {
+    "nominal": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 24.0,
+        "amps": 1.0,
+        "inductance": 0.0001,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 23.99891521750878,
+        "ripple_v": 0.05818248970833526,
+        "ripple_a": 0.6088418974373181,
+        "peak_a": 2.3562786467062824,
+        "duty": 0.5126275566269707,
+        "conduction_w": 0.624092834205351,
+        "switch_w": 0.1180707156649456,
+        "clamp_w": 0.0,
+        "efficiency": 0.970001466093564
+      },
+      "before": {
+        "mean_v": 23.993981268400812,
+        "ripple_v": 0.05816594053476454,
+        "ripple_a": 0.6087452213637896,
+        "peak_a": 2.3555815169532446,
+        "duty": 0.5125447718255277,
+        "conduction_w": 0.6238904402070524,
+        "switch_w": 0.11801020407407559,
+        "clamp_w": 0.0,
+        "efficiency": 0.9699998098329822
+      },
+      "min_magnitude_v": 23.994071819281885,
+      "max_magnitude_v": 23.998933625335052,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "step": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 24.0,
+        "amps": 1.0,
+        "inductance": 0.0001,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 23.99889650287078,
+        "ripple_v": 0.06791455887095754,
+        "ripple_a": 0.6086859487638968,
+        "peak_a": 2.6672824033041733,
+        "duty": 0.5133011804257788,
+        "conduction_w": 0.7567117684896303,
+        "switch_w": 0.13514781194485923,
+        "clamp_w": 0.0,
+        "efficiency": 0.9686949519854482
+      },
+      "before": {
+        "mean_v": 23.99891521750878,
+        "ripple_v": 0.05818248970833526,
+        "ripple_a": 0.6088418974373181,
+        "peak_a": 2.3562786467062824,
+        "duty": 0.5126275566269707,
+        "conduction_w": 0.624092834205351,
+        "switch_w": 0.1180707156649456,
+        "clamp_w": 0.0,
+        "efficiency": 0.970001466093564
+      },
+      "min_magnitude_v": 23.80135628135502,
+      "max_magnitude_v": 24.10672643593462,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "open_loop": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 24.0,
+        "amps": 1.0,
+        "inductance": 0.0001,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": false
+      },
+      "final": {
+        "mean_v": 23.394718006083664,
+        "ripple_v": 0.05514413102774647,
+        "ripple_a": 0.5941507202956595,
+        "peak_a": 2.246782580553636,
+        "duty": 0.5,
+        "conduction_w": 0.5911652896961914,
+        "switch_w": 0.10954799511965534,
+        "clamp_w": 0.0,
+        "efficiency": 0.9701892820033928
+      },
+      "before": {
+        "mean_v": 23.392570721268424,
+        "ripple_v": 0.05474332086468188,
+        "ripple_a": 0.5941790748486522,
+        "peak_a": 2.237247312953382,
+        "duty": 0.5,
+        "conduction_w": 0.587328426436421,
+        "switch_w": 0.1090266645025385,
+        "clamp_w": 0.0,
+        "efficiency": 0.9703639200102516
+      },
+      "min_magnitude_v": 23.388690681038113,
+      "max_magnitude_v": 23.39895467866595,
+      "settling_2pct_s": null,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "benchmark": {
+      "source": "synthetic",
+      "cases": [
+        {
+          "truth": "esr_high",
+          "severity": 0.7613983931478339,
+          "wave": "esr_high",
+          "with_losses": "esr_high"
+        },
+        {
+          "truth": "cap_loss",
+          "severity": 0.7049250412023,
+          "wave": "unknown",
+          "with_losses": "unknown"
+        },
+        {
+          "truth": "L_low",
+          "severity": 0.8282026410611758,
+          "wave": "L_low",
+          "with_losses": "L_low"
+        },
+        {
+          "truth": "dcr_high",
+          "severity": 0.6861559316064523,
+          "wave": "dcr_high",
+          "with_losses": "dcr_high"
+        },
+        {
+          "truth": "feedback_high",
+          "severity": 0.5826904925571399,
+          "wave": "feedback_high",
+          "with_losses": "feedback_high"
+        },
+        {
+          "truth": "slow_edge",
+          "severity": 0.510283043574098,
+          "wave": "within_observed_tolerances",
+          "with_losses": "slow_edge"
+        }
+      ],
+      "seed": 308
+    }
+  },
+  "forward": {
+    "nominal": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 5.0,
+        "amps": 3.0,
+        "inductance": 4.7e-05,
+        "ratio": 0.5,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 4.999999960824534,
+        "ripple_v": 0.012537675906736023,
+        "ripple_a": 0.6332360590372861,
+        "peak_a": 3.316653546870659,
+        "duty": 0.459468000335672,
+        "conduction_w": 1.542756075188025,
+        "switch_w": 0.17772562611412074,
+        "clamp_w": 0.1375023843746215,
+        "efficiency": 0.8897861035969614
+      },
+      "before": {
+        "mean_v": 4.9999997687849005,
+        "ripple_v": 0.01253767597133364,
+        "ripple_a": 0.633236055782016,
+        "peak_a": 3.3166534362532176,
+        "duty": 0.45946798402514066,
+        "conduction_w": 1.542756005898833,
+        "switch_w": 0.1777256202189054,
+        "clamp_w": 0.13750237520262848,
+        "efficiency": 0.8897861005163165
+      },
+      "min_magnitude_v": 4.999999772357124,
+      "max_magnitude_v": 4.9999999613726755,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "step": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 5.0,
+        "amps": 3.0,
+        "inductance": 4.7e-05,
+        "ratio": 0.5,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 4.999609753480298,
+        "ripple_v": 0.012520625972381572,
+        "ripple_a": 0.6333695015810206,
+        "peak_a": 3.766461751134481,
+        "duty": 0.4608575040469658,
+        "conduction_w": 1.8326119927792512,
+        "switch_w": 0.20201206652331746,
+        "clamp_w": 0.17732792653454874,
+        "efficiency": 0.8863290764816115
+      },
+      "before": {
+        "mean_v": 4.999999960824534,
+        "ripple_v": 0.012537675906736023,
+        "ripple_a": 0.6332360590372861,
+        "peak_a": 3.316653546870659,
+        "duty": 0.459468000335672,
+        "conduction_w": 1.542756075188025,
+        "switch_w": 0.17772562611412074,
+        "clamp_w": 0.1375023843746215,
+        "efficiency": 0.8897861035969614
+      },
+      "min_magnitude_v": 4.83998161512943,
+      "max_magnitude_v": 5.063271719568189,
+      "settling_2pct_s": 0.00024,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "open_loop": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 5.0,
+        "amps": 3.0,
+        "inductance": 4.7e-05,
+        "ratio": 0.5,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": false
+      },
+      "final": {
+        "mean_v": 4.498501586493246,
+        "ripple_v": 0.012271397508905046,
+        "ripple_a": 0.619813263227295,
+        "peak_a": 3.009097240172459,
+        "duty": 0.4166666666666668,
+        "conduction_w": 1.3554139701242003,
+        "switch_w": 0.16143973265185765,
+        "clamp_w": 0.11318332751016887,
+        "efficiency": 0.8816407704113519
+      },
+      "before": {
+        "mean_v": 4.4985015864874764,
+        "ripple_v": 0.012271397510837011,
+        "ripple_a": 0.6198132632291613,
+        "peak_a": 3.0090972400933866,
+        "duty": 0.4166666666666668,
+        "conduction_w": 1.3554139700766117,
+        "switch_w": 0.1614397326475706,
+        "clamp_w": 0.11318332750422042,
+        "efficiency": 0.8816407704147864
+      },
+      "min_magnitude_v": 4.4985015864604225,
+      "max_magnitude_v": 4.498501586510639,
+      "settling_2pct_s": null,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "benchmark": {
+      "source": "synthetic",
+      "cases": [
+        {
+          "truth": "esr_high",
+          "severity": 0.7613983931478339,
+          "wave": "esr_high",
+          "with_losses": "esr_high"
+        },
+        {
+          "truth": "cap_loss",
+          "severity": 0.7049250412023,
+          "wave": "within_observed_tolerances",
+          "with_losses": "within_observed_tolerances"
+        },
+        {
+          "truth": "L_low",
+          "severity": 0.8282026410611758,
+          "wave": "L_low",
+          "with_losses": "L_low"
+        },
+        {
+          "truth": "dcr_high",
+          "severity": 0.6861559316064523,
+          "wave": "dcr_high",
+          "with_losses": "dcr_high"
+        },
+        {
+          "truth": "feedback_high",
+          "severity": 0.5826904925571399,
+          "wave": "feedback_high",
+          "with_losses": "feedback_high"
+        },
+        {
+          "truth": "slow_edge",
+          "severity": 0.510283043574098,
+          "wave": "within_observed_tolerances",
+          "with_losses": "slow_edge"
+        },
+        {
+          "truth": "leakage_high",
+          "severity": 0.8434191280250205,
+          "wave": "within_observed_tolerances",
+          "with_losses": "leakage_high"
+        }
+      ],
+      "seed": 308
+    }
+  },
+  "flyback": {
+    "nominal": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 12.0,
+        "amps": 1.0,
+        "inductance": 0.00015,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 11.99993763184479,
+        "ripple_v": 0.040817361287121746,
+        "ripple_a": 0.5461970919504855,
+        "peak_a": 1.7944162260409204,
+        "duty": 0.34267653634333234,
+        "conduction_w": 0.5126072697319132,
+        "switch_w": 0.13503062978095837,
+        "clamp_w": 0.16099647962318325,
+        "efficiency": 0.9368674106769721
+      },
+      "before": {
+        "mean_v": 11.999474593716338,
+        "ripple_v": 0.04076428847051554,
+        "ripple_a": 0.5461878626246338,
+        "peak_a": 1.793129221822848,
+        "duty": 0.34266877652760563,
+        "conduction_w": 0.5120880262035591,
+        "switch_w": 0.13492379306618676,
+        "clamp_w": 0.16076562043882422,
+        "efficiency": 0.9369255342735242
+      },
+      "min_magnitude_v": 11.998684261316136,
+      "max_magnitude_v": 12.000549235087986,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "step": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 12.0,
+        "amps": 1.0,
+        "inductance": 0.00015,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": 11.999700971221662,
+        "ripple_v": 0.04737607844740719,
+        "ripple_a": 0.5463662140668905,
+        "peak_a": 2.0232663202689287,
+        "duty": 0.3429795449558707,
+        "conduction_w": 0.608537343998407,
+        "switch_w": 0.15376621291129364,
+        "clamp_w": 0.2046803304644133,
+        "efficiency": 0.9345141206023012
+      },
+      "before": {
+        "mean_v": 11.99993763184479,
+        "ripple_v": 0.040817361287121746,
+        "ripple_a": 0.5461970919504855,
+        "peak_a": 1.7944162260409204,
+        "duty": 0.34267653634333234,
+        "conduction_w": 0.5126072697319132,
+        "switch_w": 0.13503062978095837,
+        "clamp_w": 0.16099647962318325,
+        "efficiency": 0.9368674106769721
+      },
+      "min_magnitude_v": 11.834068438900239,
+      "max_magnitude_v": 12.130479630222258,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "open_loop": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 24.0,
+        "target": 12.0,
+        "amps": 1.0,
+        "inductance": 0.00015,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": false
+      },
+      "final": {
+        "mean_v": 11.496610191464757,
+        "ripple_v": 0.0384008203845112,
+        "ripple_a": 0.5314190537491348,
+        "peak_a": 1.7028989471883924,
+        "duty": 0.3333333333333332,
+        "conduction_w": 0.4832132586294696,
+        "switch_w": 0.1261940051870945,
+        "clamp_w": 0.14499324122373225,
+        "efficiency": 0.9358979249384415
+      },
+      "before": {
+        "mean_v": 11.50050630874622,
+        "ripple_v": 0.03863738954966598,
+        "ripple_a": 0.5316040050718572,
+        "peak_a": 1.7087207680736434,
+        "duty": 0.3333333333333332,
+        "conduction_w": 0.4855358179878775,
+        "switch_w": 0.12667908195346392,
+        "clamp_w": 0.14598639582109854,
+        "efficiency": 0.9356365845787401
+      },
+      "min_magnitude_v": 11.492383183373747,
+      "max_magnitude_v": 11.502355630627111,
+      "settling_2pct_s": null,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "benchmark": {
+      "source": "synthetic",
+      "cases": [
+        {
+          "truth": "esr_high",
+          "severity": 0.7613983931478339,
+          "wave": "esr_high",
+          "with_losses": "esr_high"
+        },
+        {
+          "truth": "cap_loss",
+          "severity": 0.7049250412023,
+          "wave": "cap_loss",
+          "with_losses": "cap_loss"
+        },
+        {
+          "truth": "L_low",
+          "severity": 0.8282026410611758,
+          "wave": "L_low",
+          "with_losses": "L_low"
+        },
+        {
+          "truth": "dcr_high",
+          "severity": 0.6861559316064523,
+          "wave": "dcr_high",
+          "with_losses": "dcr_high"
+        },
+        {
+          "truth": "feedback_high",
+          "severity": 0.5826904925571399,
+          "wave": "feedback_high",
+          "with_losses": "feedback_high"
+        },
+        {
+          "truth": "slow_edge",
+          "severity": 0.510283043574098,
+          "wave": "within_observed_tolerances",
+          "with_losses": "slow_edge"
+        },
+        {
+          "truth": "leakage_high",
+          "severity": 0.8434191280250205,
+          "wave": "within_observed_tolerances",
+          "with_losses": "leakage_high"
+        }
+      ],
+      "seed": 308
+    }
+  },
+  "inverting": {
+    "nominal": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 5.0,
+        "amps": 2.0,
+        "inductance": 6.8e-05,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": -4.999983957557792,
+        "ripple_v": 0.08119875068074686,
+        "ripple_a": 0.5535214523378897,
+        "peak_a": 3.210749506141917,
+        "duty": 0.31833228212791687,
+        "conduction_w": 1.2080053138376483,
+        "switch_w": 0.1178860195313598,
+        "clamp_w": 0.0,
+        "efficiency": 0.8829320530673284
+      },
+      "before": {
+        "mean_v": -4.99941575398892,
+        "ripple_v": 0.08118806333646673,
+        "ripple_a": 0.5534825459748649,
+        "peak_a": 3.2103524363706315,
+        "duty": 0.3183092969584945,
+        "conduction_w": 1.207818322354987,
+        "switch_w": 0.11786724278543965,
+        "clamp_w": 0.0,
+        "efficiency": 0.8829246013525041
+      },
+      "min_magnitude_v": 4.999433922750873,
+      "max_magnitude_v": 4.999984410052213,
+      "settling_2pct_s": 0.0,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "step": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 5.0,
+        "amps": 2.0,
+        "inductance": 6.8e-05,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": true
+      },
+      "final": {
+        "mean_v": -4.999987031833557,
+        "ripple_v": 0.09428687919275376,
+        "ripple_a": 0.5543827727488869,
+        "peak_a": 3.6572845747427443,
+        "duty": 0.31955100986456103,
+        "conduction_w": 1.4613825449699505,
+        "switch_w": 0.13535288862330486,
+        "clamp_w": 0.0,
+        "efficiency": 0.8780808610976809
+      },
+      "before": {
+        "mean_v": -4.999983957557792,
+        "ripple_v": 0.08119875068074686,
+        "ripple_a": 0.5535214523378897,
+        "peak_a": 3.210749506141917,
+        "duty": 0.31833228212791687,
+        "conduction_w": 1.2080053138376483,
+        "switch_w": 0.1178860195313598,
+        "clamp_w": 0.0,
+        "efficiency": 0.8829320530673284
+      },
+      "min_magnitude_v": 4.817160317405998,
+      "max_magnitude_v": 5.069718373306011,
+      "settling_2pct_s": 0.00044,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "open_loop": {
+      "model": "ccm-pi-1",
+      "stage": {
+        "vin": 12.0,
+        "target": 5.0,
+        "amps": 2.0,
+        "inductance": 6.8e-05,
+        "ratio": 1.0,
+        "capacitance": 0.00022,
+        "frequency": 100000,
+        "reset_to_primary": 1
+      },
+      "parts": {
+        "esr": 0.02,
+        "dcr": 0.035,
+        "ron": 0.025,
+        "vf": 0.4,
+        "leakage_h": null,
+        "recovery_fraction": 0,
+        "rise_s": 2e-08,
+        "fall_s": 2.5e-08,
+        "coss_f": 1.2e-10,
+        "kp": 0.015,
+        "ki": 65,
+        "feedback": 1,
+        "closed": false
+      },
+      "final": {
+        "mean_v": -4.434158854880965,
+        "ripple_v": 0.06810330288478528,
+        "ripple_a": 0.5125099199023205,
+        "peak_a": 2.7689867810318884,
+        "duty": 0.2941176470588235,
+        "conduction_w": 1.0039026633661192,
+        "switch_w": 0.09795317753242187,
+        "clamp_w": 0.0,
+        "efficiency": 0.8771150110017055
+      },
+      "before": {
+        "mean_v": -4.434158843162659,
+        "ripple_v": 0.06810331137711959,
+        "ripple_a": 0.5125099208908276,
+        "peak_a": 2.7689869425829396,
+        "duty": 0.2941176470588235,
+        "conduction_w": 1.0039027467953068,
+        "switch_w": 0.0979531835891658,
+        "clamp_w": 0.0,
+        "efficiency": 0.8771150016784416
+      },
+      "min_magnitude_v": 4.4341588221167765,
+      "max_magnitude_v": 4.43415892252098,
+      "settling_2pct_s": null,
+      "steady_window": true,
+      "limitation": "CCM; loss-only leakage and switching; not a stability proof"
+    },
+    "benchmark": {
+      "source": "synthetic",
+      "cases": [
+        {
+          "truth": "esr_high",
+          "severity": 0.7613983931478339,
+          "wave": "esr_high",
+          "with_losses": "esr_high"
+        },
+        {
+          "truth": "cap_loss",
+          "severity": 0.7049250412023,
+          "wave": "unknown",
+          "with_losses": "unknown"
+        },
+        {
+          "truth": "L_low",
+          "severity": 0.8282026410611758,
+          "wave": "L_low",
+          "with_losses": "L_low"
+        },
+        {
+          "truth": "dcr_high",
+          "severity": 0.6861559316064523,
+          "wave": "dcr_high",
+          "with_losses": "dcr_high"
+        },
+        {
+          "truth": "feedback_high",
+          "severity": 0.5826904925571399,
+          "wave": "feedback_high",
+          "with_losses": "feedback_high"
+        },
+        {
+          "truth": "slow_edge",
+          "severity": 0.510283043574098,
+          "wave": "within_observed_tolerances",
+          "with_losses": "slow_edge"
+        }
+      ],
+      "seed": 308
+    }
+  }
+}

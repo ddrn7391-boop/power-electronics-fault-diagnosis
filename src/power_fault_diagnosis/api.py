@@ -121,11 +121,7 @@ class CheckTrainingAnswerResult(TypedDict):
     correct: bool
     question: str
 
-TOOLS={}
-
-def tool(fn):
-    TOOLS[fn.__name__]=validate_call(fn)
-    return TOOLS[fn.__name__]
+from .registry import tool,TOOLS
 
 @tool
 def list_fault_types()->ListFaultTypesResult:
@@ -260,3 +256,4 @@ def compare_records(record_id:str,reference_id:str)->Comparison:
 
 from . import reliability
 from . import converters
+from . import nonideal
