@@ -69,9 +69,9 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 '{"topology":"forward"}' | & $pefd benchmark_converter -
 ```
 
-- simulate_nonideal 从额定状态附近启动，闭环使用初始压降补偿和每周期更新的 PI，误差为 1 减反馈倍率乘以输出幅值标幺值。负载电导中途乘 load_factor。正激限制复位占空比，超出 CCM 拒绝计算。末 20 周期取平均，末 40 周期均值跨度低于目标 0.2% 才标记 steady_window。settling_2pct_s 仅检查本次观察窗中的周期均值，零表示从未超出带宽。无软启动、环路稳定性证明或保护模型。
+- simulate_nonideal 从额定状态附近启动，闭环使用初始压降补偿和每周期更新的 PI、PD 或 PID，误差为 1 减反馈倍率乘以输出幅值标幺值。负载电导中途乘 load_factor。正激限制复位占空比，超出 CCM 拒绝计算。末 20 周期取平均，末 40 周期均值跨度低于目标 0.2% 才标记 steady_window。settling_2pct_s 仅检查本次观察窗中的周期均值，零表示从未超出带宽。无软启动、环路稳定性证明或保护模型。model 字段按实际配置返回 ccm-pi-1、ccm-pd-1、ccm-pid-1 或 ccm-open-1。
 - ESR 串联输出电容，导通电阻、绕组等效 DCR 和二极管压降参与 RK2 积分。开关交叠及 Coss 损耗按线性边沿和常电容估算。隔离拓扑默认原边漏感 1 µH，未回收功率取 0.5 × Llk × Ioff² × fs × (1 − recovery_fraction)。正激忽略励磁电流。漏感和开关损耗只用于功率预算，未反馈到电压或温度，未模拟尖峰、振铃和钳位电路。效率用均值负载功率除以其与估算损耗之和。
-- diagnose_converter 只用明确提供的稳态指标。正激电流为输出电感，反激为连续的原边折算励磁电流，不能填 MOS 管脉冲电流。每类单故障扫描三档并插值，按归一化残差平方和排序。偏差小仅代表已观测指标相符。缺独立功耗数据无法靠输出波形分辨漏感及边沿变慢。
+- diagnose_converter 只用明确提供的稳态指标。正激电流为输出电感，反激为连续的原边折算励磁电流，不能填 MOS 管脉冲电流。标称和故障模板均检查末 40 周期电压均值跨度低于目标的 0.2%。标称无效返回 unknown，excluded_templates 列出排除原因。每类单故障扫描三档，仅在相邻有效档之间插值，按归一化残差平方和排序。偏差小仅代表已观测指标相符。缺独立功耗数据无法靠输出波形分辨漏感及边沿变慢。
 - diagnose_stage_capture 用第一轮 inbox 文件约定，传 topology、stage、filename、source、channels。支持 vout 与 il，Rigol 要确认 raw_dc_confirmed 和电流换算 amp_per_v。仅有电压时不确诊。先核实测点、同步和稳态。此路径未接真实示波器。
 - benchmark_converter 随机选择严重度，以每段 16 步生成，每段 12 步诊断。每机制仅一例，默认种子 308。wave 给定电压均值、纹波、电流纹波和峰值、占空比，with_losses 额外给定开关和钳位损耗。两组均属同模型无噪声测试，不能代表实物准确率。
 

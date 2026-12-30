@@ -120,6 +120,17 @@ def cycle(k,b,p,i,v,duty,load,resolution):
 
 NAMES=["mean_v","ripple_v","ripple_a","peak_a","duty","conduction_w","switch_w","clamp_w","efficiency"]
 
+def steady_window(w, target):
+    """Check the last 40 cycle averages against the documented voltage band."""
+    return bool(len(w) >= 40 and np.ptp(w[-40:, 0]) < .002 * target)
+
+
+def checked_metrics(k, b, w):
+    if not steady_window(w, b.target):
+        raise ValueError("unsettled voltage window")
+    return metrics(k, w)
+
+
 def metrics(k,w):
     data=dict(zip(NAMES,map(float,w[-20:].mean(axis=0))))
     if k=="inverting":
@@ -135,10 +146,11 @@ def simulate_nonideal(topology:Kind,stage:Stage|None=None,parts:Parts=Parts(),
     tail=w[cycles//2:,0]
     bad=np.flatnonzero(abs(tail-b.target)>.02*b.target)
     index=int(bad[-1]+1) if len(bad) else 0
-    return dict(model="ccm-pi-1",stage=b.model_dump(),parts=parts.model_dump(),final=metrics(topology,w),
+    mode = parts.controller.lower() if parts.closed else "open"
+    return dict(model=f"ccm-{mode}-1",stage=b.model_dump(),parts=parts.model_dump(),final=metrics(topology,w),
                 before=metrics(topology,w[:cycles//2]),min_magnitude_v=float(tail.min()),
                 max_magnitude_v=float(tail.max()),settling_2pct_s=index/b.frequency if index<=len(tail)-20 else None,
-                steady_window=bool(np.ptp(tail[-40:])<.002*b.target),
+                steady_window=steady_window(w, b.target),
                 limitation="CCM; loss-only leakage and switching; not a stability proof")
 
 FAULTS={"esr_high":("esr",4.),"cap_loss":("capacitance",-.65),"L_low":("inductance",-.4),
@@ -157,16 +169,21 @@ def variant(k,b,p,key,severity):
 @lru_cache(maxsize=32)
 def library(k,bjson,pjson):
     b,p=Stage.model_validate_json(bjson),Parts.model_validate_json(pjson)
-    ref=metrics(k,run(k,b,p))
+    try:
+        ref = checked_metrics(k, b, run(k,b,p))
+    except ValueError as exc:
+        return None, {}, [{"fault":"nominal", "reason":str(exc)}]
     grid={}
+    excluded=[]
     for key in FAULTS:
         if key=="leakage_high" and not isolated(k):
             continue
         for s in (.4,.7,1.):
             try:
-                grid[key,s]=metrics(k,run(k,*variant(k,b,p,key,s)))
-            except ValueError:
-                continue
+                stage, parts = variant(k,b,p,key,s)
+                grid[key,s] = checked_metrics(k, stage, run(k,stage,parts))
+            except ValueError as exc:
+                excluded.append({"fault":key, "severity":s, "reason":str(exc)})
     # Interpolate only within each parameter sweep, never between mechanisms.
     for key in FAULTS:
         prev,level=ref,0.
@@ -177,7 +194,7 @@ def library(k,bjson,pjson):
             for j in range(1,10):
                 grid[key,level+(s-level)*j/10]={name:prev[name]+(point[name]-prev[name])*j/10 for name in NAMES}
             prev,level=point,s
-    return ref,grid
+    return ref,grid,excluded
 
 class Observation(BaseModel):
     model_config=ConfigDict(extra="forbid",allow_inf_nan=False)
@@ -195,10 +212,14 @@ def diagnose_converter(topology:Kind,observed:Observation,stage:Stage|None=None,
                        parts:Parts=Parts())->dict[str,Any]:
     """Rank fault templates using SI measurements under matched steady-state conditions."""
     b=stage or preset(topology)
-    ref,grid=library(topology,b.model_dump_json(),parts.model_dump_json())
+    ref,grid,excluded=library(topology,b.model_dump_json(),parts.model_dump_json())
     values=observed.model_dump(exclude_none=True)
     floors=dict(mean_v=.005*b.target,ripple_v=.001,ripple_a=.015,peak_a=.02,
                 duty=.002,switch_w=.01,clamp_w=.005,efficiency=.005)
+    if ref is None:
+        return dict(status="unknown", candidates=[], reference=None, baseline_error=None,
+                    missing=sorted(set(floors)-values.keys()), excluded_templates=excluded,
+                    caution="No valid steady reference. Check CCM and settling.")
     def residual(m):
         return {k:(x-m[k])/max(floors[k],abs(ref[k])*.05 if k in ("ripple_v","ripple_a") else 0)
                 for k,x in values.items()}
@@ -218,7 +239,7 @@ def diagnose_converter(topology:Kind,observed:Observation,stage:Stage|None=None,
             len(best)==1 or best[1]["error"]-best[0]["error"]>1):
         status="candidate"
     return dict(status=status,candidates=best,reference=ref,baseline_error=baseline,
-                missing=list(sorted(set(floors)-values.keys())),
+                missing=list(sorted(set(floors)-values.keys())), excluded_templates=excluded,
                 caution="Single-fault screen. Leakage and edge loss require independent loss evidence.")
 
 @tool
@@ -234,10 +255,10 @@ def benchmark_converter(topology:Kind,seed:int=308)->dict[str,Any]:
         s=float(rng.uniform(.48,.89))
         try:
             w=run(topology,*variant(topology,b,p,key,s),resolution=16)
+            m=checked_metrics(topology,b,w)
         except ValueError as exc:
             rows.append(dict(truth=key,error=str(exc)))
             continue
-        m=metrics(topology,w)
         data={k:m[k] for k in ("mean_v","ripple_v","ripple_a","peak_a","duty")}
         row=dict(truth=key,severity=s)
         for label in ("wave","with_losses"):

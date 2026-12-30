@@ -1,7 +1,39 @@
 import unittest
+from unittest.mock import patch
+
+import numpy as np
 from power_fault_diagnosis import nonideal as n
 
 class TestStages(unittest.TestCase):
+    def test_controller_labels(self):
+        for mode in ("PI", "PD", "PID", "open"):
+            parts = n.Parts(closed=False) if mode=="open" else n.Parts(controller=mode)
+            result = n.simulate_nonideal("boost", parts=parts, cycles=100)
+            self.assertEqual(result["model"], f"ccm-{mode.lower()}-1")
+
+    def test_template_quality(self):
+        n.library.cache_clear()
+        self.addCleanup(n.library.cache_clear)
+        drift = np.ones((40, len(n.NAMES)))
+        drift[:, 0] = np.linspace(24, 25, 40)
+        stable = drift.copy()
+        stable[:, 0] = 24
+        obs = dict(mean_v=24, ripple_v=1)
+        with patch.object(n, "run", return_value=drift):
+            result = n.diagnose_converter("boost", obs)
+            self.assertEqual(result["status"], "unknown")
+            self.assertEqual(result["candidates"], [])
+            self.assertEqual(result["excluded_templates"][0]["fault"], "nominal")
+            self.assertTrue(all("error" in r for r in n.benchmark_converter("boost")["cases"]))
+        n.library.cache_clear()
+        with patch.object(n, "run", side_effect=[stable, stable, drift] + [stable]*16):
+            result = n.diagnose_converter("boost", obs)
+            self.assertEqual(result["excluded_templates"], [
+                {"fault":"esr_high", "severity":.7, "reason":"unsettled voltage window"}])
+            _, grid, _ = n.library("boost", n.preset("boost").model_dump_json(),
+                                   n.Parts().model_dump_json())
+            self.assertFalse(any(key=="esr_high" and .4<s<1 for key,s in grid))
+
     def test_pi(self):
         for k in ("forward","flyback","boost","inverting"):
             a=n.simulate_nonideal(k,load_factor=1.15,cycles=4800)
