@@ -1,7 +1,21 @@
+import json
 import unittest
+from pathlib import Path
 from power_fault_diagnosis import converters as c
 
 class ConverterTests(unittest.TestCase):
+    def test_simulink_references(self):
+        path = Path(__file__).resolve().parents[1] / "docs" / "converters.json"
+        data = json.loads(path.read_text(encoding="utf8"))
+        self.assertEqual(set(data), set(c.PRESETS))
+        for kind, entry in data.items():
+            self.assertEqual(c.preset(kind).model_dump(), entry["stage"])
+            for case, key in [(entry, "nominal"), (entry["replay"], "result")]:
+                with self.subTest(topology=kind, point=key):
+                    actual = c.solve(kind, c.Stage(**case["stage"]))
+                    for field in ("duty", "mean_v", "ripple_v", "peak_a", "minimum_a", "ripple_a"):
+                        self.assertAlmostEqual(actual[field], case[key][field], delta=1e-8)
+
     def test_periodic(self):
         for kind in c.PRESETS:
             b=c.preset(kind)

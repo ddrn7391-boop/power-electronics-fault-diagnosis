@@ -57,13 +57,19 @@ class System(unittest.TestCase):
             f"{j},{t},{y},128\n" for j,(t,y) in enumerate(zip(w["time_s"],w["vout"])))
         with zipfile.ZipFile(f,"w") as z:
             z.writestr("capture/waveform_CH1.csv",csv)
-            z.writestr("analysis.json",'{"mode":"NORM","actual_sample_rate_hz":500000}')
+            z.writestr("analysis.json",'{"mode":" norm ","actual_sample_rate_hz":500000}')
             z.writestr("metadata.json",'{"probe":10}')
         b=Buck().model_dump()
         rid=a.import_waveform(f.name,"rigol",{"CH1":"vout"},b,"RAW",dc_confirmed=True)["record_id"]
         q=a.diagnose_fault(rid)["quality"]
         self.assertIn("undersample",q)
         self.assertIn("display_or_unknown",q)
+        from power_fault_diagnosis import nonideal
+        result = nonideal.diagnose_stage_capture(
+            "boost", nonideal.preset("boost"), f.name, "rigol",
+            {"CH1":"vout"}, raw_dc_confirmed=True)
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("verify RAW/DC and clipping", result["quality"])
         with self.assertRaises(ValueError):
             a.import_waveform("../data.zip","rigol",{"CH1":"vout"},b)
         for source in ["matlab","multisim"]:

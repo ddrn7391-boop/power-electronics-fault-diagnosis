@@ -30,7 +30,7 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 
 ## 能力边界
 
-- 目前只支持非同步 Buck。默认 24 V、目标 5 V、电阻负载 5/3 Ω、100 kHz。内置固定占空比模型近似补偿压降，不含闭环保护。
+- 原始 inject_fault 和 diagnose_fault 流程只支持非同步 Buck。默认 24 V、目标 5 V、电阻负载 5/3 Ω、100 kHz。内置固定占空比模型近似补偿压降，不含闭环保护。
 - list_fault_types 分开列出 10 种可扫描参数、21 种现象代理与 6 种测量扰动。强度是归一化旋钮，实际映射见 [模型](src/power_fault_diagnosis/buck.py)。例如 0.7 的 esr_high 表示 ESR 乘 5.2。开短路、光耦、死区及振铃等代理仅模拟症状，不能预测故障电流或器件应力。组合可能抵消。
 - 每周期 128 步，192 周期后取末 16 周期，未对所有参数验证稳态或步长收敛。适用于默认工况教学。不得凭该模型推断实物安全。
 - 诊断采用单参数模板扫描和插值，分数是归一化残差平方和，越小越接近。support 表示比正常模型改善的指标，against 是绝对值超过一个启发式尺度的残差。拟合 C、ESR 假设同步且负载电流近似恒定。未知结果仍可能附验证建议。只有输出电压时不能确认正常。
@@ -59,6 +59,19 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 
 标称和估计最差样本以理想开关分段状态矩阵指数求周期稳态，负载为额定等效电阻。中间每组一万例是三角电流近似筛查，独立均匀抽取电感、电容 ±20% 和频率 ±5%，固定输入与负载。仅比较输出纹波峰峰值与 50 mV 示例门限。默认 100 kHz，220 µF。未建模 ESR、漏感、损耗和闭环，不能替代实测。原 diagnose_fault 和 run_monte_carlo 仅适用于 Buck，其他拓扑使用下方接口。
 
+### Simulink 数值复核
+
+在仓库根目录使用 MATLAB R2025b 和 Simulink 运行以下命令。
+
+~~~matlab
+addpath('matlab')
+report = verify_stages();
+~~~
+
+verify_stages.m 读取 docs/converters.json 中四拓扑的标称参数和最差候选回放参数。临时创建 State-Space 模型，每个开关区间独立用 ode4 积分 512 步，以原点和两个基向量的响应构造仿射周期映射，求解周期初始值。模型用完自动关闭，不写入用户模型。report.absoluteErrors 依次是输出均值、输出纹波、电流峰值、谷值和峰峰值的绝对误差，单位 V、V、A、A、A。任一误差达到 1e-6 或周期闭合误差达到 1e-8 即报错。pytest 同步检查这八组参考值与当前 Python 求解器是否一致。
+
+该复核覆盖相同理想 CCM 方程的不同数值算法，未包含器件级 Simscape 电路、非理想控制环路或硬件。
+
 ## 非理想与故障排查
 
 四种拓扑均支持新工具，见 [案例记录](docs/nonideal.json)。安装依赖后用 python examples/validate_stages.py 复现，约需几十秒。
@@ -79,7 +92,7 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 
 仅需下载 [verify_control.m](matlab/verify_control.m)，在本机 MATLAB 编辑器点击运行。完整仓库也可双击 matlab/run2025.cmd（默认安装路径优先 R2025b，其次 R2025a，最后 PATH）。结果保存在命令窗口显示的临时目录，需长期保存请复制。无需 Python，无网络上传。基础 MATLAB 计算闭环特征值，Control System Toolbox 可额外运行 allmargin 和导出阶跃后工作点的裕量图。summary.json 中非有限值可能被转为 null，原值见 results.mat。
 
-云端 [结果](docs/control.json) 为 Python 计算。MATLAB 脚本嵌入 24 组 Python 导出的离散矩阵，复核闭环极点并独立计算裕量，不是 Simulink 电路仿真。尚未在本机 MATLAB 验收。
+云端 [结果](docs/control.json) 为 Python 计算。MATLAB 脚本嵌入 24 组 Python 导出的离散矩阵，复核闭环极点并独立计算裕量，不是 Simulink 电路仿真。本机 R2025b 已完成 24 组极点与裕量复核，见 PROJECT_CONTEXT.md。
 
 ```powershell
 '{"topology":"flyback","load_factor":1.15}' | & $pefd compare_controllers -
