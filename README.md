@@ -1,6 +1,6 @@
 # Buck 故障诊断与排障练习
 
-独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 35 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
+独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 37 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
 
 ## Windows 快速运行
 
@@ -103,3 +103,22 @@ verify_stages.m 读取 docs/converters.json 中四拓扑的标称参数和最差
 对电感电流、电容电压、占空比、积分和滤波状态的单周期映射求不动点，中心差分线性化。断开保持占空比形成 F、B，C=[0 0 -1 0 0]，负反馈闭合为 F−BC。极点最大模小于 1（容差 1e-6）表示局部稳定。仅适用于未饱和 CCM。裕量数组为频率 Hz 与度或 dB；空数组表示扫频未发现交点，不代表无限裕量。未覆盖全部负载、温漂、启动和硬件保护。Boost 的 Ki=500/s 为失稳回归用例。
 
 在仓库根目录依次执行 python examples/validate_control.py 和 python examples/export_control.py 可再生成结果和单文件脚本。工具调用见 [AI_GUIDE](AI_GUIDE.md)。
+
+## 导通模式及反激关断瞬态
+
+在 Python 中调用以下示例，CLI、MCP、HTTP 使用相同工具名。
+
+~~~python
+from power_fault_diagnosis.dynamics import simulate_modes, simulate_flyback_rcd
+step = simulate_modes("flyback", load_factor=0.1)
+print(step["final"], step["steady_window"])
+for enabled in (False, True):
+    r = simulate_flyback_rcd(enabled=enabled)
+    print(enabled, r["peak_vds_v"])
+~~~
+
+simulate_modes 支持 boost、forward、flyback、inverting。以额定附近状态开始，周期中点切换负载电导倍率。分段矩阵指数包含 ESR、DCR、开关导通电阻和二极管压降。关断电流过零后用根求解定位时刻，剩余时间按负载和 ESR 放电。仅允许一次关断过零，Boost 再导通超出范围。BCM 是数值边界分类，电流容差为 1e-8 乘以 1 A 与峰值的较大者，空闲时间容差为周期的 1e-8。未实现变频临界控制。counts 覆盖全程，transitions 最多记录前 64 段起点。before 和 final 为单周期值，steady_window 仅检查末 40 周期均值跨度。原 CCM 稳定性与诊断接口仍保持原限制。
+
+simulate_flyback_rcd 独立模拟反射电压平台之后的六个 LC 自然周期。输入均为 SI，reflected_v 是原边折算电压，turnoff_a 是原边关断电流，initial_clamp_v 是相对输入母线的初始电容电压。漏感串联绕组电阻驱动寄生电容，钳位支路采用单向二极管、串联电阻和并联 RC。trace 返回 241 点，峰值用求解器事件定位。natural_hz 是未阻尼固有频率，bleed_energy_j 只覆盖观察窗。模型假定恒定反射电压和线性电容，不含完整退磁、体二极管、雪崩和多周期预充。不得把结果直接用于耐压选型或与旧漏感预算叠加。
+
+在仓库根目录运行 MATLAB 命令 addpath('matlab'); verify_rcd。该脚本以 ode15s 对默认参数复核，Python 使用 Radau。两者采用同一等效电路方程。

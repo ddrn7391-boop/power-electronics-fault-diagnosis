@@ -258,3 +258,4 @@ from . import reliability
 from . import converters
 from . import nonideal
 from . import stability
+from . import dynamics
