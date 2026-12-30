@@ -25,6 +25,9 @@ def worker(p):
 def _execute(p):
     try:
         cfg=read(p/"config.json")
+        if cfg.get("analysis")=="mc":
+            from .reliability import execute
+            return execute(p,cfg)
         b=Buck(**cfg["normal"])
         rows=[]
         for i in range(cfg["count"]):

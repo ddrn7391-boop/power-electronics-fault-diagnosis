@@ -49,7 +49,7 @@ RANGES={k:Distribution(low=a,high=b) for k,a,b in [
     ("top",.99,1.01),("bottom",.99,1.01)]}
 
 class Design(Strict):
-    target: float=Field(5,gt=0)
+    target: float=Field(5,gt=1)
     tolerance: float=Field(.01,gt=0,lt=1)
     ripple_limit: float=Field(.05,gt=0)
     nominal: dict[str,float]={}
@@ -175,3 +175,77 @@ def corners(d):
         else:
             bounds.append((min(dist.values),max(dist.values)))
     return dict(zip(d.distributions,np.array(list(itertools.product(*bounds))).T))
+
+def sensitivity(d,n,seed,metric,method):
+    if d.correlation is not None:
+        raise ValueError("independent inputs required for these sensitivity methods")
+    rng=np.random.default_rng(seed)
+    u=rng.random((n,len(d.distributions)))
+    def response(z):
+        m,ok=evaluate(d,transform(d,z))
+        if not ok.all() or metric not in m:
+            raise ValueError("invalid samples or unavailable metric")
+        return m[metric].astype(float)
+    result={}
+    if method=="sobol":
+        v=rng.random(u.shape)
+        a,b=response(u),response(v)
+        var=np.var(np.r_[a,b])
+        if var<1e-30:
+            raise ValueError("constant response")
+        for j,k in enumerate(d.distributions):
+            mixed=u.copy()
+            mixed[:,j]=v[:,j]
+            y=response(mixed)
+            total=np.mean((a-y)**2)/(2*var)
+            first=1-np.mean((b-y)**2)/(2*var)
+            result[k]=dict(score=float(total),first=float(first),interaction_gap=float(total-first))
+    else:
+        if method=="local":
+            u[:]=.49
+            step=.02
+        else:
+            u*=.5
+            step=.5
+        for j,k in enumerate(d.distributions):
+            mixed=u.copy()
+            mixed[:,j]+=step
+            effects=(response(mixed)-response(u))/step
+            result[k]=dict(score=float(np.abs(effects).mean()),sigma=float(effects.std()))
+    return dict(metric=metric,method=method,ranking=sorted(result,key=lambda k:-result[k]["score"]),indices=result)
+
+def scaled(d,c_factor,esr_factor,precision):
+    design=d.model_copy(deep=True)
+    for k,factor in [("C",c_factor),("esr",esr_factor)]:
+        if k in design.distributions:
+            dist=design.distributions[k]
+            if dist.kind=="lognormal":
+                dist.loc+=float(np.log(factor))
+            else:
+                dist.loc*=factor
+                dist.low*=factor
+                dist.high*=factor
+                dist.sigma*=factor
+                dist.values=[v*factor for v in dist.values]
+        else:
+            design.nominal[k]=design.nominal.get(k,DEFAULT[k])*factor
+    for k in ("top","bottom"):
+        dist=design.distributions.get(k)
+        if dist and dist.kind=="uniform" and precision<1:
+            midpoint=(dist.low+dist.high)/2
+            dist.low=midpoint+(dist.low-midpoint)*precision
+            dist.high=midpoint+(dist.high-midpoint)*precision
+    return design
+
+def optimize(d,n,seed,penalty):
+    trials=[]
+    for c,e,g in itertools.product([1.,1.25,1.5,2.],[1.,.75,.5],[1.,.5]):
+        design=scaled(d,c,e,g)
+        s=summary(design,sample(design,n,seed,"lhs"))
+        trials.append((1-s["pass_fraction"]+penalty*(c-1+1/e-1+1-g),c,e,g))
+    _,c,e,g=min(trials)
+    best=scaled(d,c,e,g)
+    def validate(config):
+        return summary(config,sample(config,n,seed+1,"random"),True)
+    return dict(C_factor=c,esr_factor=e,feedback_uniform_width_factor=g,validation_seed=seed+1,before=validate(d),
+                after=validate(best),proposal=best.model_dump(),trials=trials)

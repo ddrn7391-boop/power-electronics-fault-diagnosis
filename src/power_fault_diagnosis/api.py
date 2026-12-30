@@ -257,3 +257,5 @@ def compare_records(record_id:str,reference_id:str)->Comparison:
             if k in x["features"] and k in y["features"]:
                 delta[k]=x["features"][k]-y["features"][k]
     return dict(sources=[x["source"],y["source"]],warnings=warnings,difference=delta)
+
+from . import reliability
