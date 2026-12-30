@@ -18,6 +18,9 @@ class Parts(BaseModel):
     rise_s: float=Field(20e-9,ge=0)
     fall_s: float=Field(25e-9,ge=0)
     coss_f: float=Field(120e-12,ge=0)
+    controller: Literal["PI","PD","PID"]="PI"
+    kd: float=Field(2e-6,ge=0)
+    filter_s: float=Field(50e-6,gt=0)
     kp: float=Field(.015,ge=0)
     ki: float=Field(65,ge=0)
     feedback: float=Field(1,gt=0)
@@ -40,58 +43,15 @@ def run(k,b,p,step=1.,cycles=2400,resolution=12):
         raise ValueError("outside PWM model")
     if not .25<=step<=2 or not 100<=cycles<=5000:
         raise ValueError("step or cycles outside range")
-    if p.closed:
-        # Resistive feed-forward for an initial operating point, followed by sampled PI.
-        off_v=b.target+p.vf
-        if forward:
-            if b.vin*n<=p.ron*n*n*i: raise ValueError("insufficient input")
-            D=(off_v+p.dcr*i)/(b.vin*n-p.ron*n*n*i)
-        else:
-            drop=off_v/n-(b.vin if k=="boost" else 0)
-            if b.vin+drop<=p.ron*i: raise ValueError("insufficient input")
-            D=(drop+p.dcr*i)/(b.vin+drop-p.ron*i)
-        if not .02<=D<ceiling:
-            raise ValueError("insufficient duty headroom")
-        i-=.5*T*D*((b.vin*n-off_v if forward else b.vin)-i*(p.dcr+p.ron*(n*n if forward else 1)))/b.inductance
+    D,i=initial(k,b,p,D,i,ceiling)
     v=b.target
     duty=D
-    integral=0.
+    integral=filtered=0.
     esr=p.esr
     rows=[]
     for j in range(cycles):
         load=b.target/(b.amps*(step if j>=cycles//2 else 1))
-        gain=load/(load+esr)
-        low,high=float("inf"),-float("inf")
-        mean=loss=0.
-        imin=imax=i
-        start=i
-        for on,fraction in ((True,duty),(False,1-duty)):
-            h=T*fraction/resolution
-            a=1. if forward else (0. if on else 1/n)
-            source=(b.vin*n if forward else b.vin) if on else (b.vin if k=="boost" else 0.)
-            switch_ratio=(n if forward else 1.) if on else 0.
-            r=p.dcr+p.ron*switch_ratio**2
-            source-=a*p.vf
-            if h>.15*min(sqrt(b.inductance*b.capacitance),(load+esr)*b.capacitance):
-                raise ValueError("increase resolution")
-            for _ in range(resolution):
-                y=gain*(v+esr*a*i)
-                low,high=min(low,y),max(high,y)
-                mid=i+.5*h*(source-r*i-a*y)/b.inductance
-                vm=v+.5*h*(a*i-y/load)/b.capacitance
-                ym=gain*(vm+esr*a*mid)
-                ic=a*mid-ym/load
-                i+=h*(source-r*mid-a*ym)/b.inductance
-                v+=h*ic/b.capacitance
-                if min(i,mid,v)<=0 or not isfinite(i+v) or i>1e5 or v>100*b.target:
-                    raise ValueError("DCM or divergent transient; no valid CCM prediction")
-                imin,imax=min(imin,i),max(imax,i)
-                mean+=ym*h/T
-                loss+=(r*mid**2+p.vf*a*mid+esr*ic**2)*h/T
-            y=gain*(v+esr*a*i)
-            low,high=min(low,y),max(high,y)
-            if on:
-                turnoff=i*(n if forward else 1.)
+        i,v,mean,low,high,imin,imax,turnoff,start,loss=cycle(k,b,p,i,v,duty,load,resolution)
         block={"boost":mean+p.vf,"forward":b.vin*(1+1/b.reset_to_primary),
                "flyback":b.vin+(mean+p.vf)/n,"inverting":b.vin+mean+p.vf}[k]
         turnon=start*(n if forward else 1.)
@@ -101,12 +61,62 @@ def run(k,b,p,step=1.,cycles=2400,resolution=12):
         rows.append([mean,high-low,imax-imin,imax,duty,loss,switch,clamp,eff])
         if p.closed:
             error=1-p.feedback*mean/b.target
-            trial=integral+p.ki*T*error
-            demand=D+p.kp*error+trial
-            duty=max(.01,min(ceiling,demand))
-            if demand==duty or (demand-duty)*error<0:
-                integral=trial
+            duty,integral,filtered=update(p,T,D,ceiling,error,integral,filtered)
     return np.array(rows)
+
+def update(p,T,D,ceiling,error,integral,filtered):
+    trial=integral+p.ki*T*error if p.controller!="PD" and p.ki else 0.
+    derivative=0.
+    if p.controller!="PI" and p.kd:
+        slope=(error-filtered)/(p.filter_s+T)
+        filtered+=T*slope
+        derivative=p.kd*slope
+    else:
+        filtered=0.
+    demand=D+p.kp*error+trial+derivative
+    duty=max(.01,min(ceiling,demand))
+    if demand==duty or (demand-duty)*error<0:
+        integral=trial
+    return duty,integral,filtered
+
+def cycle(k,b,p,i,v,duty,load,resolution):
+    n=b.ratio
+    forward=k=="forward"
+    esr=p.esr
+    T=1/b.frequency
+    gain=load/(load+esr)
+    low,high=float("inf"),-float("inf")
+    mean=loss=0.
+    imin=imax=i
+    start=i
+    for on,fraction in ((True,duty),(False,1-duty)):
+        h=T*fraction/resolution
+        a=1. if forward else (0. if on else 1/n)
+        source=(b.vin*n if forward else b.vin) if on else (b.vin if k=="boost" else 0.)
+        switch_ratio=(n if forward else 1.) if on else 0.
+        r=p.dcr+p.ron*switch_ratio**2
+        source-=a*p.vf
+        if h>.15*min(sqrt(b.inductance*b.capacitance),(load+esr)*b.capacitance):
+            raise ValueError("increase resolution")
+        for _ in range(resolution):
+            y=gain*(v+esr*a*i)
+            low,high=min(low,y),max(high,y)
+            mid=i+.5*h*(source-r*i-a*y)/b.inductance
+            vm=v+.5*h*(a*i-y/load)/b.capacitance
+            ym=gain*(vm+esr*a*mid)
+            ic=a*mid-ym/load
+            i+=h*(source-r*mid-a*ym)/b.inductance
+            v+=h*ic/b.capacitance
+            if min(i,mid,v)<=0 or not isfinite(i+v) or i>1e5 or v>100*b.target:
+                raise ValueError("DCM or divergent transient; no valid CCM prediction")
+            imin,imax=min(imin,i),max(imax,i)
+            mean+=ym*h/T
+            loss+=(r*mid**2+p.vf*a*mid+esr*ic**2)*h/T
+        y=gain*(v+esr*a*i)
+        low,high=min(low,y),max(high,y)
+        if on:
+            turnoff=i*(n if forward else 1.)
+    return i,v,mean,low,high,imin,imax,turnoff,start,loss
 
 NAMES=["mean_v","ripple_v","ripple_a","peak_a","duty","conduction_w","switch_w","clamp_w","efficiency"]
 
@@ -263,3 +273,22 @@ def diagnose_stage_capture(topology:Kind,stage:Stage,filename:str,
         return dict(status="unknown",quality=a["quality"])
     obs=Observation(mean_v=a["mean_v"],ripple_v=a["ripple_v"],ripple_a=a.get("ipp"),peak_a=a.get("peak_a"))
     return dict(source=source,observed=obs.model_dump(),**diagnose_converter(topology,obs,stage,parts))
+
+def initial(k,b,p,D,i,ceiling):
+    n=b.ratio
+    T=1/b.frequency
+    forward=k=="forward"
+    if p.closed:
+        # Resistive feed-forward for an initial operating point, followed by sampled control.
+        off_v=b.target+p.vf
+        if forward:
+            if b.vin*n<=p.ron*n*n*i: raise ValueError("insufficient input")
+            D=(off_v+p.dcr*i)/(b.vin*n-p.ron*n*n*i)
+        else:
+            drop=off_v/n-(b.vin if k=="boost" else 0)
+            if b.vin+drop<=p.ron*i: raise ValueError("insufficient input")
+            D=(drop+p.dcr*i)/(b.vin+drop-p.ron*i)
+        if not .02<=D<ceiling:
+            raise ValueError("insufficient duty headroom")
+        i-=.5*T*D*((b.vin*n-off_v if forward else b.vin)-i*(p.dcr+p.ron*(n*n if forward else 1)))/b.inductance
+    return D,i

@@ -1,0 +1,57 @@
+% Standalone MATLAB R2025a/R2025b check, no Python or network needed.
+% Exported discrete return-ratio models. Run this file in MATLAB.
+verify_buck_family()
+
+function verify_buck_family()
+    cases = {
+% INSERT_MODELS
+    };
+    assert(size(cases,1)==24)
+    output = tempname;
+    mkdir(output);
+    toolbox = exist('allmargin','file')~=0 && license('test','Control_Toolbox');
+    rows = struct([]);
+    for j=1:size(cases,1)
+        name=cases{j,1};
+        F=cases{j,2};
+        B=cases{j,3};
+        T=cases{j,4};
+        expected=cases{j,5};
+        C=[0 0 -1 0 0];
+        poles=eig(F-B*C);
+        rho=max(abs(poles));
+        rows(j).name=name;
+        rows(j).release=version('-release');
+        rows(j).rho=rho;
+        rows(j).stable=rho<1-1e-6;
+        rows(j).matchesPython=abs(expected-rho)<1e-7;
+        rows(j).marginStatus='Control System Toolbox unavailable';
+        if toolbox
+            try
+                L=ss(F,B,C,0,T);
+                M=allmargin(L);
+                rows(j).PM_deg=M.PhaseMargin;
+                rows(j).PM_Hz=M.PMFrequency/(2*pi);
+                rows(j).GM_dB=20*log10(M.GainMargin);
+                rows(j).GM_Hz=M.GMFrequency/(2*pi);
+                rows(j).marginStatus='computed';
+                if endsWith(name,'_after')
+                    fig=figure('Visible','off');
+                    margin(L);
+                    saveas(fig,fullfile(output,[name '.png']));
+                    close(fig);
+                end
+            catch problem
+                rows(j).marginStatus=problem.message;
+            end
+        end
+        fprintf('%s  rho=%.9f  stable=%d  match=%d\n',name,rho,rows(j).stable,rows(j).matchesPython);
+    end
+    save(fullfile(output,'results.mat'),'rows');
+    target=fullfile(output,'summary.json');
+    fid=fopen(target,'w','n','UTF-8');
+    assert(fid>=0);
+    fprintf(fid,'%s',jsonencode(rows));
+    fclose(fid);
+    fprintf('Stable %d/24, matched %d/24, margins %d/24\n%s\n',sum([rows.stable]),sum([rows.matchesPython]),sum(strcmp({rows.marginStatus},'computed')),target);
+end

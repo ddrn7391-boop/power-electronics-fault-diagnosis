@@ -8,3 +8,4 @@ description: Diagnose Buck converter waveforms, inject simulated faults, benchma
 练习先展示完整 schematic 和初始波形，等用户回答，一次只问一题，最后要求费曼复述。不得读取答案库。
 详见 AI_GUIDE.md。
 多拓扑使用 simulate_nonideal / diagnose_converter / diagnose_stage_capture。原 diagnose_fault 只支持 Buck。不得把未观测的损耗填为零。
+对比四种拓扑的 PI、PD、PID 用 compare_controllers。MATLAB 复核入口 matlab/verify_control.m。

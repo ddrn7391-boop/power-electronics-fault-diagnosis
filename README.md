@@ -1,6 +1,6 @@
 # Buck 故障诊断与排障练习
 
-独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 34 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
+独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 35 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
 
 ## Windows 快速运行
 
@@ -74,3 +74,19 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 - diagnose_converter 只用明确提供的稳态指标。正激电流为输出电感，反激为连续的原边折算励磁电流，不能填 MOS 管脉冲电流。每类单故障扫描三档并插值，按归一化残差平方和排序。偏差小仅代表已观测指标相符。缺独立功耗数据无法靠输出波形分辨漏感及边沿变慢。
 - diagnose_stage_capture 用第一轮 inbox 文件约定，传 topology、stage、filename、source、channels。支持 vout 与 il，Rigol 要确认 raw_dc_confirmed 和电流换算 amp_per_v。仅有电压时不确诊。先核实测点、同步和稳态。此路径未接真实示波器。
 - benchmark_converter 随机选择严重度，以每段 16 步生成，每段 12 步诊断。每机制仅一例，默认种子 308。wave 给定电压均值、纹波、电流纹波和峰值、占空比，with_losses 额外给定开关和钳位损耗。两组均属同模型无噪声测试，不能代表实物准确率。
+
+## PI / PD / PID 稳定性与 MATLAB 2025
+
+仅需下载 [verify_control.m](matlab/verify_control.m)，在本机 MATLAB 编辑器点击运行。完整仓库也可双击 matlab/run2025.cmd（默认安装路径优先 R2025b，其次 R2025a，最后 PATH）。结果保存在命令窗口显示的临时目录，需长期保存请复制。无需 Python，无网络上传。基础 MATLAB 计算闭环特征值，Control System Toolbox 可额外运行 allmargin 和导出阶跃后工作点的裕量图。summary.json 中非有限值可能被转为 null，原值见 results.mat。
+
+云端 [结果](docs/control.json) 为 Python 计算。MATLAB 脚本嵌入 24 组 Python 导出的离散矩阵，复核闭环极点并独立计算裕量，不是 Simulink 电路仿真。尚未在本机 MATLAB 验收。
+
+```powershell
+'{"topology":"flyback","load_factor":1.15}' | & $pefd compare_controllers -
+```
+
+四种拓扑均以相同增益对比，Kp=0.015，Ki=65/s，Kd=2 µs，微分滤波时间常数 50 µs。PD 禁用积分，PI 禁用微分。微分采用后向欧拉，误差按输出幅值归一化。每周期更新下一周期占空比，保留初始压降补偿和积分限幅。4800 周期中点将负载电导增加 15%。末 40 周期平均偏差按输出幅值计算。1% 恢复时间为零表示周期均值始终在带内。
+
+对电感电流、电容电压、占空比、积分和滤波状态的单周期映射求不动点，中心差分线性化。断开保持占空比形成 F、B，C=[0 0 -1 0 0]，负反馈闭合为 F−BC。极点最大模小于 1（容差 1e-6）表示局部稳定。仅适用于未饱和 CCM。裕量数组为频率 Hz 与度或 dB；空数组表示扫频未发现交点，不代表无限裕量。未覆盖全部负载、温漂、启动和硬件保护。Boost 的 Ki=500/s 为失稳回归用例。
+
+在仓库根目录依次执行 python examples/validate_control.py 和 python examples/export_control.py 可再生成结果和单文件脚本。工具调用见 [AI_GUIDE](AI_GUIDE.md)。
