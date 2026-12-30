@@ -1,5 +1,7 @@
 import json,hashlib,os,re,io,uuid,zipfile
 from pathlib import Path
+import threading
+import time
 import numpy as np
 from .buck import MODEL
 from .analysis.features import features
@@ -15,13 +17,31 @@ def folder(kind,id):
         raise ValueError("invalid ID")
     return root()/kind/id
 
+_json_lock = threading.Lock()
+
+
+def _file_access(operation, *args, **kwargs):
+    # Windows readers can briefly block atomic replacement, even across processes.
+    for delay in (0.002, 0.005, 0.01, 0.02, 0.04, None):
+        try:
+            with _json_lock:
+                return operation(*args, **kwargs)
+        except PermissionError:
+            if os.name != "nt" or delay is None:
+                raise
+            time.sleep(delay)
+
+
 def write(path,obj):
     tmp=path.with_name(uuid.uuid4().hex)
-    tmp.write_text(json.dumps(obj,allow_nan=False,ensure_ascii=False),encoding="utf8")
-    tmp.replace(path)
+    try:
+        tmp.write_text(json.dumps(obj,allow_nan=False,ensure_ascii=False),encoding="utf8")
+        _file_access(tmp.replace, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 def read(p):
-    return json.loads(p.read_text(encoding="utf8"))
+    return json.loads(_file_access(p.read_text, encoding="utf8"))
 
 def save(b,w,meta):
     buf=io.StringIO()

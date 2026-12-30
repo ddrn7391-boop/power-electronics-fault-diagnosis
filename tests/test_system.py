@@ -139,6 +139,21 @@ class System(unittest.TestCase):
                 self.assertIn("record_id",z.structuredContent)
         asyncio.run(run())
 
+    def test_atomic_status(self):
+        from power_fault_diagnosis.storage import write, _file_access
+
+        path = root() / "jobs" / "state.json"
+        write(path, {"done":1})
+        with patch.object(Path, "replace", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                write(path, {"done":2})
+        self.assertEqual(read(path), {"done":1})
+        self.assertEqual(list(path.parent.iterdir()), [path])
+        with patch("os.name", "nt"), patch("time.sleep") as pause:
+            with patch.object(Path, "read_text", side_effect=[PermissionError(), "ok"]):
+                self.assertEqual(_file_access(path.read_text), "ok")
+                pause.assert_called_once()
+
     def test_resume(self):
         import time
         job=a.generate_fault_dataset(12,background=True)
