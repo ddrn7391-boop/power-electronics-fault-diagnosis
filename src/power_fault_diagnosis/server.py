@@ -1,4 +1,4 @@
-import inspect,json,sys,os,secrets
+import json,sys,os,secrets
 from fastapi import FastAPI,Request
 from fastapi.responses import JSONResponse
 from mcp.server.fastmcp import FastMCP
@@ -32,6 +32,7 @@ def app(token):
     return server
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     args=sys.argv[1:]
     name=args[0] if args else "tools"
     if name=="mcp":

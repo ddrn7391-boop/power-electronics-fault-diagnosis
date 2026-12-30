@@ -4,12 +4,15 @@ from collections import Counter,defaultdict
 from .buck import PHYSICAL, simulate
 from .diagnosis.rules import diagnose
 
+def case_seed(seed,index,split):
+    return (seed << 16) + index*2 + int(split=="test")
+
 def generate(b,seed,index,split):
     r=random.Random(f"{split}:{seed}:{index}")
     keys=r.sample(PHYSICAL, [0,1,1,1,2][index%5])
     severity=r.uniform(.2,.95)
     faults=dict.fromkeys(keys,severity)
-    return faults,simulate(b,faults,seed+index)
+    return faults,simulate(b,faults,case_seed(seed,index,split))
 
 def anonymous(w,b):
     return diagnose({k:w[k].copy() for k in ("time_s","vout","il","sw")},b)

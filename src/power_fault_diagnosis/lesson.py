@@ -1,3 +1,4 @@
+from pathlib import Path
 import random,uuid
 from matplotlib.figure import Figure
 from .buck import Buck,simulate
@@ -13,7 +14,7 @@ def create(level):
     p=root()/"lessons"/uuid.uuid4().hex
     p.mkdir()
     write(p/"private.json",dict(faults=faults,seed=seed,attempts=[],level=level))
-    return dict(schematic=str(__import__("pathlib").Path(__file__).with_name("buck.svg")),
+    return dict(schematic=str(Path(__file__).with_name("buck.svg")),
                 **observe(p.name,"vout"),normal=b.model_dump(),question="与正常输出相比，最先发现什么异常？")
 
 def observe(case_id,node):

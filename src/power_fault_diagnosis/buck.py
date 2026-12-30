@@ -17,7 +17,7 @@ class Buck(BaseModel):
 
     @model_validator(mode="after")
     def feasible(self):
-        if not 0.04 < self.duty < .94:
+        if self.vin+self.vf<=self.ron*self.target/self.load or not 0.04 < self.duty < .94:
             raise ValueError("Operating point outside fixture range")
         return self
 

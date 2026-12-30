@@ -115,3 +115,39 @@ class System(unittest.TestCase):
                 self.assertFalse(z.isError,z.content)
                 self.assertIn("record_id",z.structuredContent)
         asyncio.run(run())
+
+    def test_resume(self):
+        import time
+        job=a.generate_fault_dataset(12,background=True)
+        jid=job["job_id"]
+        a.job_control(jid,"cancel")
+        for _ in range(300):
+            if a.job_control(jid)["status"]=="cancelled":
+                break
+            time.sleep(.01)
+        self.assertEqual(a.job_control(jid)["status"],"cancelled")
+        for _ in range(500):
+            state=a.job_control(jid)
+            if state["status"]=="completed":
+                break
+            if state["status"]=="cancelled":
+                a.job_control(jid,"resume")
+            time.sleep(.02)
+        self.assertEqual(state["done"],12)
+
+    def test_time_and_quality(self):
+        for k in ("clip","undersample"):
+            rid=a.inject_fault({k:1})["record_id"]
+            self.assertEqual(a.diagnose_fault(rid)["status"],"unknown")
+        self.assertIn("settling_s",a.extract_waveform_features(a.inject_fault({})["record_id"],0))
+        with self.assertRaises(ValueError):
+            a.explain_diagnosis("../outside")
+
+    def test_compare(self):
+        base=a.inject_fault({})["record_id"]
+        case=a.inject_fault({"esr_high":.6})["record_id"]
+        self.assertGreater(a.compare_records(case,base)["difference"]["ripple_v"],.02)
+        other=a.inject_fault({},normal={"vin":20})["record_id"]
+        self.assertFalse(a.compare_records(other,base)["difference"])
+        _,data=asyncio.run(server.mcp.call_tool("generate_fault_dataset",{"count":1}))
+        self.assertEqual(data["done"],1)

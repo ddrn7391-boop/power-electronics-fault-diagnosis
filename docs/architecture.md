@@ -1,5 +1,7 @@
 # Architecture
 
+> 此文为初始设计。当前支持范围及实际 CSV 接口见仓库 README 和 AI_GUIDE。
+
 ## System boundary
 
 The application is split into four layers:
