@@ -12,3 +12,8 @@ build/
 .idea/
 .vscode/
 .DS_Store
+
+.pefd/
+captures/
+*.zip
+*.mat

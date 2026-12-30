@@ -1,0 +1,9 @@
+---
+name: power-electronics-fault-diagnosis
+description: Diagnose Buck converter waveforms, inject simulated faults, benchmark anonymous cases or practice guided troubleshooting with local pefd tools.
+---
+
+使用 pefd tools 或 MCP tools/list 读取接口。先核实拓扑、额定参数、工况、通道、单位与探头接线。仅对合成数据注入，禁止实物故障、上电和任意仪器指令。
+默认只报数据质量、候选和下一测点。追问时才用 explain_diagnosis，候选不代表确诊。
+练习先展示完整 schematic 和初始波形，等用户回答，一次只问一题，最后要求费曼复述。不得读取答案库。
+详见 AI_GUIDE.md。
