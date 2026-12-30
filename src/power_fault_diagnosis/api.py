@@ -259,3 +259,4 @@ def compare_records(record_id:str,reference_id:str)->Comparison:
     return dict(sources=[x["source"],y["source"]],warnings=warnings,difference=delta)
 
 from . import reliability
+from . import converters

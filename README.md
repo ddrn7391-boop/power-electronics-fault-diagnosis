@@ -1,6 +1,6 @@
 # Buck 故障诊断与排障练习
 
-独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。两轮共支持 29 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
+独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 30 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
 
 ## Windows 快速运行
 
@@ -46,3 +46,15 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 & $pefd run_sensitivity_analysis
 & $pefd optimize_robustness
 ```
+
+## 多拓扑离线测试
+
+`test_converter` 支持 boost、forward、flyback、inverting。Windows 示例：
+
+```powershell
+'{"topology":"flyback","count":10000}' | & $pefd test_converter -
+```
+
+[四组结果](docs/converters.json) 的 stage 可作为自定义参数模板。target 为电压绝对值，amps 为额定负载电流，ratio 为次级与初级匝数比，正激 reset_to_primary 为复位绕组与初级匝数比。正激使用输出电感，反激使用原边励磁电感。电流指标对应上述电感。适用于正电流连续导通，正激要求复位留有余量。轻载进入 DCM 时停止或单独计数。
+
+标称和估计最差样本以理想开关分段状态矩阵指数求周期稳态，负载为额定等效电阻。中间每组一万例是三角电流近似筛查，独立均匀抽取电感、电容 ±20% 和频率 ±5%，固定输入与负载。仅比较输出纹波峰峰值与 50 mV 示例门限。默认 100 kHz，220 µF。未建模 ESR、漏感、损耗和闭环，不能替代实测。诊断模板和原 run_monte_carlo 仍仅适用于 Buck。
