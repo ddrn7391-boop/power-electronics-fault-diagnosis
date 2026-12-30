@@ -81,9 +81,32 @@ class System(unittest.TestCase):
             response.status=200
             response.read.return_value=b"PKfixture"
             self.assertEqual(capture(root(),confirmed=True),b"PKfixture")
-        with patch("subprocess.check_output",side_effect=[b'{}',b'{"zip":"a.zip"}',b'{}']):
+            client.return_value.request.assert_called_once_with(
+                "POST", "/api/package", None, {"Content-Type":"application/json"})
+            response.status=409
+            with self.assertRaisesRegex(RuntimeError, "no current frame"):
+                capture(root(),confirmed=True)
+            response.status=200
+            capture(root(),confirmed=True,method="GET")
+            self.assertEqual(client.return_value.request.call_args.args[0],"GET")
+        with patch("socket.socket") as sock, patch("subprocess.check_output",side_effect=[b'{}',b'{"zip":"a.zip"}',b'{}']):
+            sock.return_value.__enter__.return_value.connect_ex.return_value=1
             (root()/"a.zip").write_bytes(b"fixture")
             self.assertEqual(capture(root(),confirmed=True,transport="cli"),b"fixture")
+
+    def test_capture_failure_checks_status(self):
+        with patch("socket.socket") as sock:
+            sock.return_value.__enter__.return_value.connect_ex.return_value=1
+            for after, error in [(b'{}', subprocess.TimeoutExpired),
+                                 (b'{"changed":true}', RuntimeError),
+                                 (b'invalid', RuntimeError)]:
+                with patch("subprocess.check_output", side_effect=[
+                    b'{}', subprocess.TimeoutExpired("capture",90), after]) as cli:
+                    with self.assertRaises(error):
+                        capture(root(), confirmed=True, transport="cli")
+                    self.assertEqual([c.args[0][3] for c in cli.call_args_list],
+                                     ["status","capture","status"])
+                    self.assertFalse((root()/".pefd-lock").exists())
 
     def test_learning(self):
         case=a.create_training_case()

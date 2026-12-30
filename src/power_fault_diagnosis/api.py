@@ -152,7 +152,7 @@ def import_waveform(filename:str,source:Literal["matlab","multisim","rigol"],
             flags.append("DC reference not confirmed")
         if any(values(m,"clipped")) or m.get("adc_clip"):
             flags.append("possible ADC clipping")
-        if "NORM" in list(values(m,"mode")):
+        if any(str(x).strip().upper() == "NORM" for x in values(m,"mode")):
             mode="NORM"
     info=dict(source=source,mode=mode,precise=source!="rigol" or mode=="RAW",rate=min(rates,default=None),
               channels=channels,metadata=m,flags=flags,amp_per_v=amp_per_v,filename=filename)

@@ -264,7 +264,9 @@ def diagnose_stage_capture(topology:Kind,stage:Stage,filename:str,
     rates=[float(x) for x in values(meta,"actual_sample_rate_hz") if x]
     a=features(wave,stage.frequency,True,min(rates,default=None))
     if source=="rigol" and (not raw_dc_confirmed or any(values(meta,"clipped")) or
-          meta.get("adc_clip") or "NORM" in values(meta,"mode") or "AC" in values(meta,"coupling")):
+          meta.get("adc_clip") or
+          any(str(x).strip().upper() == "NORM" for x in values(meta, "mode")) or
+          any(str(x).strip().upper() == "AC" for x in values(meta, "coupling"))):
         a["quality"].append("verify RAW/DC and clipping")
     chunks=np.array_split(wave["vout"],4)
     if np.ptp([np.mean(c) for c in chunks])>.01*stage.target:

@@ -47,7 +47,7 @@ with (root()/"inbox"/"capture.zip").open("xb") as f:
     f.write(data)
 ```
 
-HTTP 仅向本机指定端口请求 /api/package，默认 GET，可按本地源码指定 method 与 payload。只接受 ZIP 响应。未确认服务细节时先用网页导出。关闭上位机并确认没有其他 USB 程序后才选 transport="cli"，python 指定原项目解释器。CLI 查询状态，调用现有双通道 RAW 12000 点命令，然后比较状态。状态变化或失败需人工核实恢复情况，不自动切换另一传输。锁只协调本适配器。手册第 2 章 WAVeform 规定 RAW 在 STOP 下读，NORM 为屏幕数据。遇 NORM、未知模式、削顶、采样不足或不等步长等情况停止精确诊断。
+HTTP 仅向本机指定端口请求 /api/package，默认 POST，旧服务可显式传 method="GET"。当前上位机打包最近一帧，409 表示尚无帧，网页包通常为 NORM，不能声明为 RAW，可按本地源码指定 method 与 payload。只接受 ZIP 响应。未确认服务细节时先用网页导出。关闭上位机并确认没有其他 USB 程序后才选 transport="cli"，python 指定原项目解释器。CLI 查询状态，调用现有双通道 RAW 12000 点命令，即使采集失败也尝试复查状态。状态变化或失败需人工核实恢复情况，不自动切换另一传输。锁只协调本适配器。手册第 2 章 WAVeform 规定 RAW 在 STOP 下读，NORM 为屏幕数据。遇 NORM、未知模式、削顶、采样不足或不等步长等情况停止精确诊断。
 
 ZIP 优先读取 waveform_CH1.csv、waveform_CH2.csv 的 time_s、voltage_v、raw_code，保存 analysis.json、metadata.json。备用 waveform_data.json 适配 channels.CH1.time_s 和 voltage_v 数组，实际结构不符请用 CSV。电流必须提供 amp_per_v 比例且输入已去偏置。不同批次波形禁止组合。参数缺失不代表已核实。
 
