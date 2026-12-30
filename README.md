@@ -1,6 +1,6 @@
 # Buck 故障诊断与排障练习
 
-独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。支持 15 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
+独立运行的 Python 工具和 Agent Skill。只在内置合成模型注入故障。无需联网调用大模型。两轮共支持 29 个工具，详见 [AI 接入](AI_GUIDE.md)、[接口清单](schemas/tools.json) 和 [测试记录](PROGRESS.md)。
 
 ## Windows 快速运行
 
@@ -35,3 +35,14 @@ Linux/macOS 用 Python 3.11+ 虚拟环境执行 `python -m pip install -e ".[dev
 - 每周期 128 步，192 周期后取末 16 周期，未对所有参数验证稳态或步长收敛。适用于默认工况教学。不得凭该模型推断实物安全。
 - 诊断采用单参数模板扫描和插值，分数是归一化残差平方和，越小越接近。support 表示比正常模型改善的指标，against 是绝对值超过一个启发式尺度的残差。拟合 C、ESR 假设同步且负载电流近似恒定。未知结果仍可能附验证建议。只有输出电压时不能确认正常。
 - [100 例可复现合成盲测](docs/benchmark.json) 使用同一模型族生成和扫描，不能代表跨软件或实物表现。20 正常、60 单故障、20 双故障。Top-1 76%，Top-3 100%，24% 无法确定。Top-3 包括未决候选，任一真标签入围就计命中。双故障全部标签进入前三为 17/20。正常误报 0/20，故障判正常或未决 24/80。强弱以 0.55 分组。只评估可扫描类别。
+
+## 第二轮 · Buck 容差与可靠性筛查
+
+安装方法与接口沿用上文。[使用说明](docs/reliability.md) · [可移植 Skill](skills/power-electronics-reliability/SKILL.md) · [一万例参考结果](docs/validation.json)
+
+```powershell
+'{"count":10000,"seed":42}' | & $pefd run_monte_carlo -
+& $pefd run_worst_case_analysis
+& $pefd run_sensitivity_analysis
+& $pefd optimize_robustness
+```

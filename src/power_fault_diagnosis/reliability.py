@@ -215,3 +215,38 @@ def generate_reliability_report(job_id:str)->Result:
         with (p/"report.md").open("a",encoding="utf8") as report:
             report.write("\n\n![敏感度](effects.png)\n")
     return dict(path=str(p/"report.md"))
+
+@tool
+def analyze_loop(frequency_hz:list[float],gain_db:list[float],phase_deg:list[float],
+                 operating_point:str)->Result:
+    """Analyze a supplied negative-feedback return ratio sweep. Phase in unwrapped degrees."""
+    from matplotlib.figure import Figure
+    f,g,phase=map(np.asarray,(frequency_hz,gain_db,phase_deg))
+    if len(f)<3 or not (len(g)==len(f)==len(phase)) or f[0]<=0 or np.any(np.diff(f)<=0):
+        raise ValueError("positive increasing frequency grid required")
+    if not np.isfinite([f,g,phase]).all() or np.any(abs(np.diff(phase))>=180):
+        raise ValueError("require finite data with sufficiently dense unwrapped phase")
+    def cross(y,z):
+        hits=[]
+        for j in range(len(f)-1):
+            if y[j]==0 or y[j]*y[j+1]<0:
+                a=0 if y[j]==0 else -y[j]/(y[j+1]-y[j])
+                hits.append(dict(hz=float(f[j]*(f[j+1]/f[j])**a),
+                                 margin=float(z[j]+a*(z[j+1]-z[j]))))
+        if y[-1]==0:
+            hits.append(dict(hz=float(f[-1]),margin=float(z[-1])))
+        return hits
+    p=root()/"jobs"/uuid.uuid4().hex
+    p.mkdir()
+    fig=Figure(figsize=(8,5),layout="tight")
+    for ax,y,limit,label in zip(fig.subplots(2),[g,phase],[0,-180],["gain (dB)","phase (deg)"]):
+        ax.semilogx(f,y)
+        ax.axhline(limit,color="gray")
+        ax.set(xlabel="Hz",ylabel=label)
+    fig.savefig(p/"bode.png")
+    result=dict(phase_margin_deg=cross(g,phase+180),gain_margin_db=cross(phase+180,-g),
+                plot=str(p/"bode.png"),warning="empty means no crossing in sweep, not proof of stability")
+    write(p/"config.json",dict(analysis="loop",operating_point=operating_point,frequency_hz=frequency_hz,
+                               gain_db=gain_db,phase_deg=phase_deg))
+    write(p/"state.json",dict(status="completed",result=result))
+    return dict(job_id=p.name,**result)

@@ -56,3 +56,8 @@ class Reliability(unittest.TestCase):
             self.assertIn(api.run_sensitivity_analysis(method=method,metric="vout")["ranking"][0],["top","bottom"])
         self.assertEqual(api.optimize_robustness()["validation_seed"],43)
         self.assertNotIn("wilson95",api.run_monte_carlo(method="adaptive")["result"])
+
+    def test_loop(self):
+        r=api.analyze_loop([10,100,1000],[10,0,-12],[-90,-120,-180],"fixture")
+        self.assertAlmostEqual(r["phase_margin_deg"][0]["margin"],60)
+        self.assertAlmostEqual(r["gain_margin_db"][0]["margin"],12)
